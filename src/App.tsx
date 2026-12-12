@@ -74,59 +74,80 @@ export default function App() {
     (tool.title.toLowerCase().includes(query.toLowerCase()) || tool.detail.toLowerCase().includes(query.toLowerCase()))
   ), [active, query]);
 
-  const chooseFile = async (file?: File) => {
+  const chooseFile = (file?: File) => {
     if (!file) return;
-    setSelectedFile(file);
-    const tool = pendingToolRef.current === false ? null : pendingToolRef.current ?? activeTool;
+    const requestedTool = pendingToolRef.current === false ? null : pendingToolRef.current ?? activeTool;
     pendingToolRef.current = null;
-    setNotice('');
+    setSelectedFile(file);
     setProcessedUrl('');
-    if (!tool || tool.category !== 'image') {
-      setNotice('Этот инструмент появится в следующих обновлениях. Сейчас доступны операции с изображениями.');
+    setProcessedName('');
+    if (requestedTool) setActiveTool(requestedTool);
+    if (!requestedTool) {
+      setNotice('Файл выбран. Сначала выберите инструмент обработки ниже.');
+      return;
+    }
+    if (requestedTool.category !== 'image') {
+      setNotice('Этот формат обработки пока не реализован. Сейчас доступны операции с изображениями.');
       return;
     }
     if (!file.type.startsWith('image/')) {
-      setNotice('Пожалуйста, выберите файл изображения.');
+      setNotice('Для этой операции нужен файл изображения.');
+      return;
+    }
+    setNotice('Файл готов. Нажмите «Обработать файл».');
+  };
+
+  const processFile = async (file: File, tool: ToolItem) => {
+    if (processing) return;
+    if (tool.category !== 'image' || !file.type.startsWith('image/')) {
+      setNotice('Выберите поддерживаемое изображение.');
       return;
     }
     setProcessing(true);
+    setNotice('');
+    setProcessedUrl('');
+    setProcessedName('');
+    let sourceUrl = '';
     try {
+      sourceUrl = URL.createObjectURL(file);
       const image = new Image();
-      const sourceUrl = URL.createObjectURL(file);
       image.src = sourceUrl;
       await new Promise<void>((resolve, reject) => {
         image.onload = () => resolve();
-        image.onerror = () => reject(new Error('Не удалось открыть изображение'));
+        image.onerror = () => reject(new Error('Браузер не смог открыть этот формат изображения. Попробуйте JPG, PNG или WEBP.'));
       });
+
       const isResize = tool.title.toLowerCase().includes('размер');
       const isCompress = tool.title.toLowerCase().includes('сжать');
-      const outputType = tool.title.includes('PNG') ? 'image/png' : tool.title.includes('JPG') ? 'image/jpeg' : 'image/webp';
+      const isPng = tool.title.includes('PNG');
+      const isJpg = tool.title.includes('JPG');
+      const outputType = isPng ? 'image/png' : isJpg ? 'image/jpeg' :
+        isCompress ? 'image/webp' :
+        isResize && ['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ? file.type : 'image/webp';
       const ratio = isResize && image.width > resizeWidth ? resizeWidth / image.width : 1;
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(image.width * ratio));
       canvas.height = Math.max(1, Math.round(image.height * ratio));
       const context = canvas.getContext('2d');
-      if (!context) throw new Error('Не удалось подготовить изображение');
+      if (!context) throw new Error('Не удалось подготовить изображение.');
       if (outputType === 'image/jpeg') {
         context.fillStyle = '#ffffff';
         context.fillRect(0, 0, canvas.width, canvas.height);
       }
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(
-        result => result ? resolve(result) : reject(new Error('Не удалось обработать изображение')),
-        isCompress ? 'image/webp' : outputType,
-        quality
-      ));
-      const finalType = isCompress ? 'image/webp' : outputType;
-      const extension = finalType === 'image/jpeg' ? 'jpg' : finalType === 'image/png' ? 'png' : 'webp';
-      const baseName = file.name.replace(/\.[^.]+$/, '');
+
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(result => result ? resolve(result) : reject(new Error('Не удалось создать готовый файл.')), outputType, isCompress ? quality : undefined);
+      });
+      const extension = outputType === 'image/jpeg' ? 'jpg' : outputType === 'image/png' ? 'png' : 'webp';
+      const baseName = file.name.replace(/\.[^.]+$/, '') || 'filoop-image';
       setProcessedName(`${baseName}.${extension}`);
       setProcessedUrl(URL.createObjectURL(blob));
-      setNotice(`Готово: ${canvas.width} × ${canvas.height}, ${(blob.size / 1024).toFixed(0)} КБ`);
-      URL.revokeObjectURL(sourceUrl);
+      setNotice(`Готово: ${canvas.width} × ${canvas.height} · ${(blob.size / 1024).toFixed(0)} КБ`);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Не удалось обработать файл.');
     } finally {
+      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
       setProcessing(false);
     }
   };
@@ -155,14 +176,14 @@ export default function App() {
           <h2>Перетащите файл сюда</h2>
           <p>или выберите его на устройстве</p>
           <button className="primary-btn" onClick={() => { pendingToolRef.current = false; setActiveTool(null); inputRef.current?.click(); }}><Upload size={17}/> Выбрать файл</button>
-          <input ref={inputRef} type="file" hidden onChange={e => chooseFile(e.target.files?.[0])}/>
+          <input ref={inputRef} type="file" accept={activeTool?.category === 'image' ? 'image/*' : undefined} hidden onChange={e => { chooseFile(e.target.files?.[0]); e.currentTarget.value = ''; }}/>
           <div className="upload-foot">Файлы до 100 МБ <span>·</span> Поддержка разных форматов</div>
           {selectedFile && <div className="file-selected"><File size={16}/><span>{selectedFile.name}</span><button onClick={() => {setSelectedFile(null);setNotice('');setProcessedUrl('');}} aria-label="Убрать файл"><X size={15}/></button></div>}
           {activeTool && <div className="active-operation"><b>{activeTool.title}</b><span>{activeTool.detail}</span></div>}
           {activeTool?.category === 'image' && selectedFile && <div className="image-options">
             {activeTool.title.toLowerCase().includes('сжать') && <label>Качество <strong>{Math.round(quality * 100)}%</strong><input type="range" min="0.2" max="1" step="0.05" value={quality} onChange={e => setQuality(Number(e.target.value))}/></label>}
             {activeTool.title.toLowerCase().includes('размер') && <label>Максимальная ширина <strong>{resizeWidth} px</strong><input type="range" min="320" max="3000" step="80" value={resizeWidth} onChange={e => setResizeWidth(Number(e.target.value))}/></label>}
-            <button className="primary-btn process-btn" disabled={processing} onClick={() => chooseFile(selectedFile)}>{processing ? 'Обработка…' : 'Обработать файл'}</button>
+            <button className="primary-btn process-btn" disabled={processing} onClick={() => processFile(selectedFile, activeTool)}>{processing ? 'Обработка…' : 'Обработать файл'}</button>
           </div>}
           {notice && <div className="notice">{notice}</div>}
           {processedUrl && <a className="download-btn" href={processedUrl} download={processedName}>Скачать результат <ArrowRight size={16}/></a>}
