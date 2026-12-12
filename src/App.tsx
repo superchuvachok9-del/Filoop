@@ -200,13 +200,13 @@ export default function App() {
           <p>или выберите его на устройстве</p>
           <button className="primary-btn" onClick={() => { pendingToolRef.current = false; setActiveTool(null); inputRef.current?.click(); }}><Upload size={17}/> Выбрать файл</button>
           <input ref={inputRef} type="file" accept={activeTool?.category === 'image' ? 'image/*' : undefined} hidden onChange={e => { chooseFile(e.target.files?.[0]); e.currentTarget.value = ''; }}/>
-          <div className="upload-foot">Файлы до 100 МБ <span>·</span> Поддержка разных форматов</div>
+          <div className="upload-foot">Отправка файлов до 45 МБ <span>·</span> Результат придёт в Telegram</div>
           {selectedFile && <div className="file-selected"><File size={16}/><span>{selectedFile.name}</span><button onClick={() => {setSelectedFile(null);setNotice('');setProcessedUrl('');}} aria-label="Убрать файл"><X size={15}/></button></div>}
           {activeTool && <div className="active-operation"><b>{activeTool.title}</b><span>{activeTool.detail}</span></div>}
           {activeTool?.category === 'image' && selectedFile && <div className="image-options">
             {activeTool.title.toLowerCase().includes('сжать') && <label>Качество <strong>{Math.round(quality * 100)}%</strong><input type="range" min="0.2" max="1" step="0.05" value={quality} onChange={e => setQuality(Number(e.target.value))}/></label>}
             {activeTool.title.toLowerCase().includes('размер') && <label>Максимальная ширина <strong>{resizeWidth} px</strong><input type="range" min="320" max="3000" step="80" value={resizeWidth} onChange={e => setResizeWidth(Number(e.target.value))}/></label>}
-            <button className="primary-btn process-btn" disabled={processing} onClick={() => processFile(selectedFile, activeTool!)}>{processing ? 'Обработка…' : 'Обработать файл'}</button>
+            <button className="primary-btn process-btn" disabled={processing} onClick={() => processFile(selectedFile, activeTool!)}>{processing ? 'Обработка…' : 'Обработать и отправить'}</button>
           </div>}
           {notice && <div className="notice">{notice}</div>}
           {processedUrl && <a className="download-btn" href={processedUrl} download={processedName}>Скачать результат <ArrowRight size={16}/></a>}
