@@ -46,7 +46,7 @@ export default function App() {
   const [quality, setQuality] = useState(0.82);
   const [resizeWidth, setResizeWidth] = useState(1600);
   const [processing, setProcessing] = useState(false);
-  const pendingToolRef = useRef<ToolItem | null>(null);
+  const pendingToolRef = useRef<ToolItem | null | false>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const visibleTools = useMemo(() => tools.filter(tool =>
@@ -57,7 +57,7 @@ export default function App() {
   const chooseFile = async (file?: File) => {
     if (!file) return;
     setSelectedFile(file);
-    const tool = pendingToolRef.current ?? activeTool;
+    const tool = pendingToolRef.current === false ? null : pendingToolRef.current ?? activeTool;
     pendingToolRef.current = null;
     setNotice('');
     setProcessedUrl('');
@@ -79,8 +79,8 @@ export default function App() {
         image.onerror = () => reject(new Error('Не удалось открыть изображение'));
       });
       const isResize = tool.title.toLowerCase().includes('размер');
-      const isCompress = activeTool.title.toLowerCase().includes('сжать');
-      const outputType = activeTool.title.includes('PNG') ? 'image/png' : activeTool.title.includes('JPG') ? 'image/jpeg' : 'image/webp';
+      const isCompress = tool.title.toLowerCase().includes('сжать');
+      const outputType = tool.title.includes('PNG') ? 'image/png' : tool.title.includes('JPG') ? 'image/jpeg' : 'image/webp';
       const ratio = isResize && image.width > resizeWidth ? resizeWidth / image.width : 1;
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(image.width * ratio));
@@ -134,7 +134,7 @@ export default function App() {
           <div className="upload-icon"><Upload size={25}/></div>
           <h2>Перетащите файл сюда</h2>
           <p>или выберите его на устройстве</p>
-          <button className="primary-btn" onClick={() => { pendingToolRef.current = null; setActiveTool(null); inputRef.current?.click(); }}><Upload size={17}/> Выбрать файл</button>
+          <button className="primary-btn" onClick={() => { pendingToolRef.current = false; setActiveTool(null); inputRef.current?.click(); }}><Upload size={17}/> Выбрать файл</button>
           <input ref={inputRef} type="file" hidden onChange={e => chooseFile(e.target.files?.[0])}/>
           <div className="upload-foot">Файлы до 100 МБ <span>·</span> Поддержка разных форматов</div>
           {selectedFile && <div className="file-selected"><File size={16}/><span>{selectedFile.name}</span><button onClick={() => {setSelectedFile(null);setNotice('');setProcessedUrl('');}} aria-label="Убрать файл"><X size={15}/></button></div>}
