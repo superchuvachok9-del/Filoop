@@ -46,6 +46,7 @@ export default function App() {
   const [quality, setQuality] = useState(0.82);
   const [resizeWidth, setResizeWidth] = useState(1600);
   const [processing, setProcessing] = useState(false);
+  const pendingToolRef = useRef<ToolItem | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const visibleTools = useMemo(() => tools.filter(tool =>
@@ -56,9 +57,11 @@ export default function App() {
   const chooseFile = async (file?: File) => {
     if (!file) return;
     setSelectedFile(file);
+    const tool = pendingToolRef.current ?? activeTool;
+    pendingToolRef.current = null;
     setNotice('');
     setProcessedUrl('');
-    if (!activeTool || activeTool.category !== 'image') {
+    if (!tool || tool.category !== 'image') {
       setNotice('Этот инструмент появится в следующих обновлениях. Сейчас доступны операции с изображениями.');
       return;
     }
@@ -75,7 +78,7 @@ export default function App() {
         image.onload = () => resolve();
         image.onerror = () => reject(new Error('Не удалось открыть изображение'));
       });
-      const isResize = activeTool.title.toLowerCase().includes('размер');
+      const isResize = tool.title.toLowerCase().includes('размер');
       const isCompress = activeTool.title.toLowerCase().includes('сжать');
       const outputType = activeTool.title.includes('PNG') ? 'image/png' : activeTool.title.includes('JPG') ? 'image/jpeg' : 'image/webp';
       const ratio = isResize && image.width > resizeWidth ? resizeWidth / image.width : 1;
@@ -131,7 +134,7 @@ export default function App() {
           <div className="upload-icon"><Upload size={25}/></div>
           <h2>Перетащите файл сюда</h2>
           <p>или выберите его на устройстве</p>
-          <button className="primary-btn" onClick={() => inputRef.current?.click()}><Upload size={17}/> Выбрать файл</button>
+          <button className="primary-btn" onClick={() => { pendingToolRef.current = null; setActiveTool(null); inputRef.current?.click(); }}><Upload size={17}/> Выбрать файл</button>
           <input ref={inputRef} type="file" hidden onChange={e => chooseFile(e.target.files?.[0])}/>
           <div className="upload-foot">Файлы до 100 МБ <span>·</span> Поддержка разных форматов</div>
           {selectedFile && <div className="file-selected"><File size={16}/><span>{selectedFile.name}</span><button onClick={() => {setSelectedFile(null);setNotice('');setProcessedUrl('');}} aria-label="Убрать файл"><X size={15}/></button></div>}
@@ -160,7 +163,7 @@ export default function App() {
 
       <section className="section tools-section" id="tools">
         <div className="tools-title"><div><div className="eyebrow">ПОЛЕЗНОЕ ПОД РУКОЙ</div><h2>{active === 'all' ? 'Популярные инструменты' : categories.find(c => c.id === active)?.title}</h2></div><button className="text-btn" onClick={() => setActive('all')}>Все инструменты <ArrowRight size={16}/></button></div>
-        <div className="tool-grid">{visibleTools.map((tool, i) => {const Icon = tool.icon; return <button className="tool-card" key={tool.title} onClick={() => {setActiveTool(tool);setSelectedFile(null);setProcessedUrl('');setNotice('Выберите изображение для операции «'+tool.title+'».');inputRef.current?.click();}}><span className="tool-icon"><Icon size={20}/></span><span className="tool-content"><b>{tool.title}</b><small>{tool.detail}</small></span><ArrowRight size={17} className="tool-arrow"/></button>;})}</div>
+        <div className="tool-grid">{visibleTools.map((tool, i) => {const Icon = tool.icon; return <button className="tool-card" key={tool.title} onClick={() => {pendingToolRef.current = tool;setActiveTool(tool);setSelectedFile(null);setProcessedUrl('');setNotice('Выберите изображение для операции «'+tool.title+'».');inputRef.current?.click();}}><span className="tool-icon"><Icon size={20}/></span><span className="tool-content"><b>{tool.title}</b><small>{tool.detail}</small></span><ArrowRight size={17} className="tool-arrow"/></button>;})}</div>
         {visibleTools.length === 0 && <div className="empty-state">Ничего не найдено. Попробуйте другое название.</div>}
       </section>
 
