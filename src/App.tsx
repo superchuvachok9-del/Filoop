@@ -1,9 +1,23 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight, AudioLines, Archive, FileImage, FileText, FileVideo, File,
   Search, Upload, Clock3, Star, ShieldCheck, Zap, ChevronRight, X,
   Menu, Settings2, ScanText, Presentation, BookOpen, Layers3
 } from 'lucide-react';
+
+declare global {
+  interface Window {
+    Telegram?: {
+      WebApp?: {
+        ready: () => void;
+        expand: () => void;
+        enableClosingConfirmation?: () => void;
+        colorScheme?: 'light' | 'dark';
+        themeParams?: { bg_color?: string; text_color?: string; button_color?: string };
+      };
+    };
+  }
+}
 
 type Category = 'all' | 'image' | 'document' | 'audio' | 'video' | 'archive' | 'other';
 type ToolItem = { title: string; detail: string; category: Category; icon: typeof File; popular?: boolean };
@@ -35,6 +49,12 @@ const tools: ToolItem[] = [
 ];
 
 export default function App() {
+  useEffect(() => {
+    const telegram = window.Telegram?.WebApp;
+    if (!telegram) return;
+    telegram.ready();
+    telegram.expand();
+  }, []);
   const [active, setActive] = useState<Category>('all');
   const [query, setQuery] = useState('');
   const [mobileMenu, setMobileMenu] = useState(false);
