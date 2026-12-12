@@ -95,7 +95,7 @@ export default function App() {
       setNotice('Для этой операции нужен файл изображения.');
       return;
     }
-    setNotice('Файл готов. Нажмите «Обработать файл».');
+    setNotice('Файл готов. Нажмите «Обработать и отправить».');
   };
 
   const processFile = async (file: File, tool: ToolItem) => {
@@ -198,7 +198,7 @@ export default function App() {
           <div className="upload-icon"><Upload size={25}/></div>
           <h2>Перетащите файл сюда</h2>
           <p>или выберите его на устройстве</p>
-          <button className="primary-btn" onClick={() => { pendingToolRef.current = false; setActiveTool(null); inputRef.current?.click(); }}><Upload size={17}/> Выбрать файл</button>
+          <button className="primary-btn" onClick={() => inputRef.current?.click()}><Upload size={17}/> Выбрать файл</button>
           <input ref={inputRef} type="file" accept={activeTool?.category === 'image' ? 'image/*' : undefined} hidden onChange={e => { chooseFile(e.target.files?.[0]); e.currentTarget.value = ''; }}/>
           <div className="upload-foot">Отправка файлов до 45 МБ <span>·</span> Результат придёт в Telegram</div>
           {selectedFile && <div className="file-selected"><File size={16}/><span>{selectedFile.name}</span><button onClick={() => {setSelectedFile(null);setNotice('');setProcessedUrl('');}} aria-label="Убрать файл"><X size={15}/></button></div>}
@@ -227,7 +227,7 @@ export default function App() {
 
       <section className="section tools-section" id="tools">
         <div className="tools-title"><div><div className="eyebrow">ПОЛЕЗНОЕ ПОД РУКОЙ</div><h2>{active === 'all' ? 'Популярные инструменты' : categories.find(c => c.id === active)?.title}</h2></div><button className="text-btn" onClick={() => setActive('all')}>Все инструменты <ArrowRight size={16}/></button></div>
-        <div className="tool-grid">{visibleTools.map((tool, i) => {const Icon = tool.icon; return <button className="tool-card" key={tool.title} onClick={() => {pendingToolRef.current = tool;setActiveTool(tool);setSelectedFile(null);setProcessedUrl('');setNotice('Выберите изображение для операции «'+tool.title+'».');inputRef.current?.click();}}><span className="tool-icon"><Icon size={20}/></span><span className="tool-content"><b>{tool.title}</b><small>{tool.detail}</small></span><ArrowRight size={17} className="tool-arrow"/></button>;})}</div>
+        <div className="tool-grid">{visibleTools.map((tool, i) => {const Icon = tool.icon; return <button className="tool-card" key={tool.title} onClick={() => {pendingToolRef.current = null;setActiveTool(tool);setProcessedUrl('');setProcessedName('');setNotice(selectedFile ? (selectedFile.type.startsWith('image/') && tool.category === 'image' ? 'Инструмент выбран. Нажмите «Обработать и отправить».' : 'Для этого инструмента выбранный файл не подходит или операция пока недоступна.') : 'Инструмент выбран. Теперь нажмите «Выбрать файл» вверху.');window.scrollTo({top:0,behavior:'smooth'});}}><span className="tool-icon"><Icon size={20}/></span><span className="tool-content"><b>{tool.title}</b><small>{tool.detail}</small></span><ArrowRight size={17} className="tool-arrow"/></button>;})}</div>
         {visibleTools.length === 0 && <div className="empty-state">Ничего не найдено. Попробуйте другое название.</div>}
       </section>
 
