@@ -183,7 +183,7 @@ export default function App() {
           {activeTool?.category === 'image' && selectedFile && <div className="image-options">
             {activeTool.title.toLowerCase().includes('сжать') && <label>Качество <strong>{Math.round(quality * 100)}%</strong><input type="range" min="0.2" max="1" step="0.05" value={quality} onChange={e => setQuality(Number(e.target.value))}/></label>}
             {activeTool.title.toLowerCase().includes('размер') && <label>Максимальная ширина <strong>{resizeWidth} px</strong><input type="range" min="320" max="3000" step="80" value={resizeWidth} onChange={e => setResizeWidth(Number(e.target.value))}/></label>}
-            <button className="primary-btn process-btn" disabled={processing} onClick={() => processFile(selectedFile, activeTool)}>{processing ? 'Обработка…' : 'Обработать файл'}</button>
+            <button className="primary-btn process-btn" disabled={processing} onClick={() => processFile(selectedFile, activeTool!)}>{processing ? 'Обработка…' : 'Обработать файл'}</button>
           </div>}
           {notice && <div className="notice">{notice}</div>}
           {processedUrl && <a className="download-btn" href={processedUrl} download={processedName}>Скачать результат <ArrowRight size={16}/></a>}
