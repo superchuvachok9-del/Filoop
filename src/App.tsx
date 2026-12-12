@@ -11,6 +11,7 @@ declare global {
       WebApp?: {
         ready: () => void;
         expand: () => void;
+        initData?: string;
         enableClosingConfirmation?: () => void;
         colorScheme?: 'light' | 'dark';
         themeParams?: { bg_color?: string; text_color?: string; button_color?: string };
@@ -141,9 +142,31 @@ export default function App() {
       });
       const extension = outputType === 'image/jpeg' ? 'jpg' : outputType === 'image/png' ? 'png' : 'webp';
       const baseName = file.name.replace(/\.[^.]+$/, '') || 'filoop-image';
-      setProcessedName(`${baseName}.${extension}`);
+      const outputName = `${baseName}.${extension}`;
+      setProcessedName(outputName);
       setProcessedUrl(URL.createObjectURL(blob));
-      setNotice(`Готово: ${canvas.width} × ${canvas.height} · ${(blob.size / 1024).toFixed(0)} КБ`);
+
+      const initData = window.Telegram?.WebApp?.initData;
+      if (!initData) {
+        setNotice(`Файл обработан (${canvas.width} × ${canvas.height}), но для отправки в чат откройте Filoop через Telegram. Можно скачать результат ниже.`);
+        return;
+      }
+
+      if (blob.size > 45 * 1024 * 1024) {
+        setNotice('Файл обработан, но он больше 45 МБ и не может быть отправлен через бота. Скачайте результат ниже.');
+        return;
+      }
+
+      setNotice('Файл обработан. Отправляем его в чат с ботом…');
+      const formData = new FormData();
+      formData.append('file', blob, outputName);
+      formData.append('initData', initData);
+      const response = await fetch('/api/send-result', { method: 'POST', body: formData });
+      const result = await response.json().catch(() => ({})) as { error?: string; ok?: boolean };
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error || 'Не удалось отправить файл в Telegram. Результат можно скачать ниже.');
+      }
+      setNotice(`Готово! Файл «${outputName}» отправлен в чат с @Filoop_bot.`);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Не удалось обработать файл.');
     } finally {
