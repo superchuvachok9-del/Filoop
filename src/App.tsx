@@ -21,6 +21,7 @@ const tools: ToolItem[] = [
   { title: 'Изображение в JPG', detail: 'PNG, WEBP, HEIC → JPG', category: 'image', icon: FileImage, popular: true },
   { title: 'Изображение в PNG', detail: 'JPG, WEBP, SVG → PNG', category: 'image', icon: FileImage, popular: true },
   { title: 'Сжать изображение', detail: 'Уменьшить размер без лишнего качества', category: 'image', icon: FileImage, popular: true },
+  { title: 'Изменить размер', detail: 'Уменьшить разрешение изображения', category: 'image', icon: FileImage },
   { title: 'PDF в Word', detail: 'PDF → DOCX', category: 'document', icon: FileText, popular: true },
   { title: 'Word в PDF', detail: 'DOCX → PDF', category: 'document', icon: FileText, popular: true },
   { title: 'Объединить PDF', detail: 'Собрать несколько файлов в один', category: 'document', icon: FileText },
@@ -39,6 +40,12 @@ export default function App() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [notice, setNotice] = useState('');
+  const [activeTool, setActiveTool] = useState<ToolItem | null>(null);
+  const [processedUrl, setProcessedUrl] = useState('');
+  const [processedName, setProcessedName] = useState('');
+  const [quality, setQuality] = useState(0.82);
+  const [resizeWidth, setResizeWidth] = useState(1600);
+  const [processing, setProcessing] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const visibleTools = useMemo(() => tools.filter(tool =>
@@ -46,10 +53,59 @@ export default function App() {
     (tool.title.toLowerCase().includes(query.toLowerCase()) || tool.detail.toLowerCase().includes(query.toLowerCase()))
   ), [active, query]);
 
-  const chooseFile = (file?: File) => {
+  const chooseFile = async (file?: File) => {
     if (!file) return;
     setSelectedFile(file);
-    setNotice('Файл выбран. Подключение обработки добавим следующим этапом.');
+    setNotice('');
+    setProcessedUrl('');
+    if (!activeTool || activeTool.category !== 'image') {
+      setNotice('Этот инструмент появится в следующих обновлениях. Сейчас доступны операции с изображениями.');
+      return;
+    }
+    if (!file.type.startsWith('image/')) {
+      setNotice('Пожалуйста, выберите файл изображения.');
+      return;
+    }
+    setProcessing(true);
+    try {
+      const image = new Image();
+      const sourceUrl = URL.createObjectURL(file);
+      image.src = sourceUrl;
+      await new Promise<void>((resolve, reject) => {
+        image.onload = () => resolve();
+        image.onerror = () => reject(new Error('Не удалось открыть изображение'));
+      });
+      const isResize = activeTool.title.toLowerCase().includes('размер');
+      const isCompress = activeTool.title.toLowerCase().includes('сжать');
+      const outputType = activeTool.title.includes('PNG') ? 'image/png' : activeTool.title.includes('JPG') ? 'image/jpeg' : 'image/webp';
+      const ratio = isResize && image.width > resizeWidth ? resizeWidth / image.width : 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.width * ratio));
+      canvas.height = Math.max(1, Math.round(image.height * ratio));
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Не удалось подготовить изображение');
+      if (outputType === 'image/jpeg') {
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(
+        result => result ? resolve(result) : reject(new Error('Не удалось обработать изображение')),
+        isCompress ? 'image/webp' : outputType,
+        quality
+      ));
+      const finalType = isCompress ? 'image/webp' : outputType;
+      const extension = finalType === 'image/jpeg' ? 'jpg' : finalType === 'image/png' ? 'png' : 'webp';
+      const baseName = file.name.replace(/\.[^.]+$/, '');
+      setProcessedName(`${baseName}.${extension}`);
+      setProcessedUrl(URL.createObjectURL(blob));
+      setNotice(`Готово: ${canvas.width} × ${canvas.height}, ${(blob.size / 1024).toFixed(0)} КБ`);
+      URL.revokeObjectURL(sourceUrl);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Не удалось обработать файл.');
+    } finally {
+      setProcessing(false);
+    }
   };
 
   return <div className="app-shell">
@@ -78,8 +134,15 @@ export default function App() {
           <button className="primary-btn" onClick={() => inputRef.current?.click()}><Upload size={17}/> Выбрать файл</button>
           <input ref={inputRef} type="file" hidden onChange={e => chooseFile(e.target.files?.[0])}/>
           <div className="upload-foot">Файлы до 100 МБ <span>·</span> Поддержка разных форматов</div>
-          {selectedFile && <div className="file-selected"><File size={16}/><span>{selectedFile.name}</span><button onClick={() => {setSelectedFile(null);setNotice('');}} aria-label="Убрать файл"><X size={15}/></button></div>}
+          {selectedFile && <div className="file-selected"><File size={16}/><span>{selectedFile.name}</span><button onClick={() => {setSelectedFile(null);setNotice('');setProcessedUrl('');}} aria-label="Убрать файл"><X size={15}/></button></div>}
+          {activeTool && <div className="active-operation"><b>{activeTool.title}</b><span>{activeTool.detail}</span></div>}
+          {activeTool?.category === 'image' && selectedFile && <div className="image-options">
+            {activeTool.title.toLowerCase().includes('сжать') && <label>Качество <strong>{Math.round(quality * 100)}%</strong><input type="range" min="0.2" max="1" step="0.05" value={quality} onChange={e => setQuality(Number(e.target.value))}/></label>}
+            {activeTool.title.toLowerCase().includes('размер') && <label>Максимальная ширина <strong>{resizeWidth} px</strong><input type="range" min="320" max="3000" step="80" value={resizeWidth} onChange={e => setResizeWidth(Number(e.target.value))}/></label>}
+            <button className="primary-btn process-btn" disabled={processing} onClick={() => chooseFile(selectedFile)}>{processing ? 'Обработка…' : 'Обработать файл'}</button>
+          </div>}
           {notice && <div className="notice">{notice}</div>}
+          {processedUrl && <a className="download-btn" href={processedUrl} download={processedName}>Скачать результат <ArrowRight size={16}/></a>}
         </div>
         <div className="hero-orb orb-one"/><div className="hero-orb orb-two"/>
       </section>
@@ -97,7 +160,7 @@ export default function App() {
 
       <section className="section tools-section" id="tools">
         <div className="tools-title"><div><div className="eyebrow">ПОЛЕЗНОЕ ПОД РУКОЙ</div><h2>{active === 'all' ? 'Популярные инструменты' : categories.find(c => c.id === active)?.title}</h2></div><button className="text-btn" onClick={() => setActive('all')}>Все инструменты <ArrowRight size={16}/></button></div>
-        <div className="tool-grid">{visibleTools.map((tool, i) => {const Icon = tool.icon; return <button className="tool-card" key={tool.title} onClick={() => {setNotice('Сначала выберите файл для операции «'+tool.title+'».');inputRef.current?.click();}}><span className="tool-icon"><Icon size={20}/></span><span className="tool-content"><b>{tool.title}</b><small>{tool.detail}</small></span><ArrowRight size={17} className="tool-arrow"/></button>;})}</div>
+        <div className="tool-grid">{visibleTools.map((tool, i) => {const Icon = tool.icon; return <button className="tool-card" key={tool.title} onClick={() => {setActiveTool(tool);setSelectedFile(null);setProcessedUrl('');setNotice('Выберите изображение для операции «'+tool.title+'».');inputRef.current?.click();}}><span className="tool-icon"><Icon size={20}/></span><span className="tool-content"><b>{tool.title}</b><small>{tool.detail}</small></span><ArrowRight size={17} className="tool-arrow"/></button>;})}</div>
         {visibleTools.length === 0 && <div className="empty-state">Ничего не найдено. Попробуйте другое название.</div>}
       </section>
 
