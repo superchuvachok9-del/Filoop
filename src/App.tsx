@@ -79,15 +79,12 @@ export default function App() {
     if (!file) return;
     const requestedTool = pendingToolRef.current === false ? null : pendingToolRef.current ?? activeTool;
     pendingToolRef.current = null;
+    const effectiveTool = requestedTool ?? tools[0];
     setSelectedFile(file);
     setProcessedUrl('');
     setProcessedName('');
-    if (requestedTool) setActiveTool(requestedTool);
-    if (!requestedTool) {
-      setNotice('Файл выбран. Сначала выберите инструмент обработки ниже.');
-      return;
-    }
-    if (requestedTool.category !== 'image') {
+    setActiveTool(effectiveTool);
+    if (effectiveTool.category !== 'image') {
       setNotice('Этот формат обработки пока не реализован. Сейчас доступны операции с изображениями.');
       return;
     }
