@@ -35,7 +35,7 @@ function FiloopIcon({ kind }: { kind: IconKind }) {
     book: <><path d="M4 6q5-2 9 1v15q-4-3-9-1zM22 6q-5-2-9 1v15q4-3 9-1z"/></>,
     presentation: <><path d="M4 5h18v13H4zM13 18v4M9 22h8"/><path d="m8 14 3-4 3 3 3-5"/></>
   };
-  return <svg viewBox="0 0 28 28" width="23" height="23" aria-hidden="true" {...common}>{shapes[kind]}</svg>;
+  return <svg className={`filoop-icon icon-${kind}`} viewBox="0 0 28 28" width="23" height="23" aria-hidden="true" {...common}>{shapes[kind]}</svg>;
 }
 
 const categories = [
