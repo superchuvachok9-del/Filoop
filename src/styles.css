@@ -117,3 +117,37 @@ footer{min-height:77px;border-top:1px solid var(--ink);display:flex;align-items:
   .top-meta:before{width:10px}
   .top-meta b{width:23px;height:23px}
 }
+
+
+/* Geometric icon language */
+.category-icon,.tool-icon{
+  border:0;
+  background:#e9eee5;
+  color:var(--ink);
+  border-radius:2px;
+  transition:background .15s,color .15s;
+}
+.category-icon svg,.tool-icon svg{
+  stroke-width:1.65;
+  stroke-linecap:square;
+  stroke-linejoin:miter;
+}
+.category-active .category-icon{
+  background:rgba(24,34,29,.1);
+  color:var(--ink);
+}
+.category-card:hover .category-icon,.tool-card:hover .tool-icon{
+  background:var(--orange);
+  color:var(--ink);
+  border-color:transparent;
+}
+.category-arrow,.tool-arrow{
+  stroke-width:1.6;
+  stroke-linecap:square;
+  stroke-linejoin:miter;
+}
+.primary-btn svg,.search-box svg,.file-selected svg{
+  stroke-width:1.7;
+  stroke-linecap:square;
+  stroke-linejoin:miter;
+}
