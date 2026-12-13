@@ -41,7 +41,7 @@ function FiloopIcon({ kind }: { kind: IconKind }) {
 
 const categories = [
   { id: 'image', title: 'Изображения', subtitle: 'JPG, PNG, WEBP, SVG', icon: 'image' },
-  { id: 'document', title: 'Документы', subtitle: 'PDF, TXT, HTML, JSON, CSV', icon: 'document' },
+  { id: 'document', title: 'Документы', subtitle: 'PDF, DOCX, XLSX, TXT, HTML, JSON, CSV', icon: 'document' },
   { id: 'audio', title: 'Аудио', subtitle: 'MP3, WAV, FLAC — скоро', icon: 'audio' },
   { id: 'video', title: 'Видео', subtitle: 'MP4, MOV, WEBM — скоро', icon: 'video' },
   { id: 'archive', title: 'Архивы', subtitle: 'ZIP, GZIP', icon: 'archive' },
@@ -62,6 +62,12 @@ const tools: ToolItem[] = [
   { title: 'HTML в TXT', detail: 'Извлечь обычный текст из HTML', category: 'document', icon: 'document' },
   { title: 'PDF объединить', detail: 'Объединить несколько PDF в один', category: 'document', icon: 'document' },
   { title: 'PDF разделить', detail: 'Каждую страницу сохранить в ZIP', category: 'document', icon: 'document' },
+  { title: 'PDF повернуть', detail: 'Повернуть все страницы на 90°', category: 'document', icon: 'document' },
+  { title: 'DOCX в HTML', detail: 'Извлечь текст и форматирование из Word', category: 'document', icon: 'document' },
+  { title: 'DOCX в TXT', detail: 'Извлечь обычный текст из Word', category: 'document', icon: 'document' },
+  { title: 'XLSX в CSV', detail: 'Первый лист таблицы → CSV', category: 'document', icon: 'document' },
+  { title: 'XLSX в JSON', detail: 'Первый лист таблицы → JSON', category: 'document', icon: 'document' },
+  { title: 'CSV в XLSX', detail: 'Преобразовать CSV в таблицу Excel', category: 'document', icon: 'document' },
   { title: 'ZIP создать', detail: 'Упаковать несколько файлов в архив', category: 'archive', icon: 'archive', popular: true },
   { title: 'GZIP сжать', detail: 'Сжать файл в формат .gz', category: 'archive', icon: 'archive', popular: true },
   { title: 'GZIP распаковать', detail: 'Извлечь файл из .gz', category: 'archive', icon: 'archive' },
