@@ -1,4 +1,4 @@
-import { gunzipSync, gzipSync, zipSync } from 'fflate';
+import { gunzipSync, gzipSync, unzipSync, zipSync } from 'fflate';
 import * as XLSX from 'xlsx';
 import mammoth from 'mammoth/mammoth.browser';
 import { PDFDocument } from 'pdf-lib';
@@ -41,9 +41,86 @@ function escapeHtml(value: string): string {
   })[char] || char);
 }
 
-export async function convertTextOrArchive(file: File, operation: string, files: File[] = [file]): Promise<ConversionOutput> {
+
+function tarString(value: string, length: number): Uint8Array {
+  const output = new Uint8Array(length);
+  output.set(new TextEncoder().encode(value).slice(0, length));
+  return output;
+}
+
+function makeTar(entries: Record<string, Uint8Array>): Uint8Array {
+  const blocks: Uint8Array[] = [];
+  for (const [rawName, data] of Object.entries(entries)) {
+    const name = rawName.replace(/\\\\/g, '/').split('/').filter(part => part && part !== '.' && part !== '..').join('/');
+    if (!name) continue;
+    const header = new Uint8Array(512);
+    const nameBytes = new TextEncoder().encode(name);
+    if (nameBytes.length > 100) throw new Error('В TAR поддерживаются имена файлов длиной до 100 байт.');
+    header.set(nameBytes, 0);
+    header.set(tarString('0000644\\0', 8), 100);
+    header.set(tarString('0000000\\0', 8), 108);
+    header.set(tarString('0000000\\0', 8), 116);
+    header.set(tarString(data.length.toString(8).padStart(11, '0') + '\\0', 12), 124);
+    header.set(tarString('00000000000\\0', 12), 136);
+    header.fill(32, 148, 156);
+    header[156] = 48;
+    header.set(tarString('ustar\\0', 6), 257);
+    header.set(tarString('00', 2), 263);
+    const checksum = header.reduce((sum, byte) => sum + byte, 0);
+    header.set(tarString(checksum.toString(8).padStart(6, '0') + '\\0 ', 8), 148);
+    blocks.push(header);
+    blocks.push(data);
+    const padding = (512 - (data.length % 512)) % 512;
+    if (padding) blocks.push(new Uint8Array(padding));
+  }
+  blocks.push(new Uint8Array(1024));
+  const total = blocks.reduce((sum, block) => sum + block.length, 0);
+  const output = new Uint8Array(total);
+  let offset = 0;
+  for (const block of blocks) { output.set(block, offset); offset += block.length; }
+  return output;
+}
+
+function readTar(bytes: Uint8Array): Record<string, Uint8Array> {
+  const files: Record<string, Uint8Array> = {};
+  const decoder = new TextDecoder();
+  let offset = 0;
+  while (offset + 512 <= bytes.length) {
+    const header = bytes.subarray(offset, offset + 512);
+    if (header.every(value => value === 0)) break;
+    const rawName = decoder.decode(header.subarray(0, 100)).replace(/\\0.*$/, '');
+    const prefix = decoder.decode(header.subarray(345, 500)).replace(/\\0.*$/, '');
+    const name = (prefix ? prefix + '/' : '') + rawName;
+    const sizeText = decoder.decode(header.subarray(124, 136)).replace(/\\0.*$/, '').trim();
+    const size = Number.parseInt(sizeText || '0', 8);
+    const type = header[156];
+    if (!Number.isFinite(size) || size < 0 || offset + 512 + size > bytes.length) throw new Error('Архив TAR повреждён или имеет неподдерживаемую структуру.');
+    const safeName = name.replace(/\\\\/g, '/').split('/').filter(part => part && part !== '.' && part !== '..').join('/');
+    if ((type === 0 || type === 48) && safeName) files[safeName] = bytes.slice(offset + 512, offset + 512 + size);
+    offset += 512 + Math.ceil(size / 512) * 512;
+  }
+  if (!Object.keys(files).length) throw new Error('В TAR-архиве не найдено файлов.');
+  return files;
+}
+\nexport async function convertTextOrArchive(file: File, operation: string, files: File[] = [file]): Promise<ConversionOutput> {
   const base = file.name.replace(/\.[^.]+$/, '') || 'filoop-file';
   const extension = file.name.split('.').pop()?.toLowerCase() || '';
+
+  if (operation === 'ZIP в TAR') {
+    if (extension !== 'zip') throw new Error('Выберите ZIP-архив.');
+    const entries = unzipSync(new Uint8Array(await file.arrayBuffer()));
+    const tar = makeTar(entries);
+    return { blob: new Blob([tar], { type: 'application/x-tar' }), fileName: `${base}.tar` };
+  }
+
+  if (operation === 'TAR в ZIP') {
+    if (!['tar', 'gz', 'tgz'].includes(extension)) throw new Error('Выберите TAR, TAR.GZ или TGZ-архив.');
+    let bytes = new Uint8Array(await file.arrayBuffer());
+    if (extension === 'gz' || extension === 'tgz') bytes = gunzipSync(bytes);
+    const entries = readTar(bytes);
+    const archive = zipSync(entries, { level: 6 });
+    return { blob: new Blob([archive], { type: 'application/zip' }), fileName: `${base}.zip` };
+  }
 
   if (operation === 'ZIP создать') {
     if (files.length === 0) throw new Error('Выберите хотя бы один файл для архива.');
