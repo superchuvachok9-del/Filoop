@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
-:root{font-family:'Manrope',Arial,sans-serif;color:#18221d;background:#f5f7ef;font-synthesis:none;text-rendering:optimizeLegibility;font-weight:400;--paper:#f5f7ef;--ink:#18221d;--muted:#758078;--line:#dce4d8;--orange:#8e79e8;--lime:#c8f36a}
+:root{font-family:'Manrope',Arial,sans-serif;color:#18221d;background:#f5f7ef;font-synthesis:none;text-rendering:optimizeLegibility;font-weight:400;--paper:#f5f7ef;--ink:#18221d;--muted:#758078;--line:#dce4d8;--orange:#c47a3c;--lime:#c8f36a}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px;background:var(--paper)}button,input{font:inherit}button{cursor:pointer}.app-shell{max-width:1480px;margin:auto;padding:0 6.5%}
 .topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ink)}
 .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font:700 25px 'Manrope',sans-serif;letter-spacing:-1.8px}.brand-mark{width:29px;height:29px;background:var(--orange);color:var(--ink);display:grid;place-items:center;border-radius:2px}.brand-dot{color:var(--orange)}
