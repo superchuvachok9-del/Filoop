@@ -84,3 +84,18 @@ footer{min-height:77px;border-top:1px solid var(--ink);display:flex;align-items:
 .terminal-kicker i{font-style:normal;color:var(--orange);border:1px solid var(--line);padding:3px 6px;font-size:8px;letter-spacing:.7px}
 .terminal-kicker i:before{content:'●';font-size:7px;margin-right:5px}
 @media(max-width:600px){.terminal-kicker{margin-bottom:10px;font-size:8px}}
+
+
+/* Geek details — restrained, keeping the existing layout */
+.system-status{display:flex;align-items:center;gap:8px;color:var(--muted);font:500 9px 'DM Mono',monospace;letter-spacing:1px}
+.system-status i{width:6px;height:6px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 3px rgba(196,122,60,.12)}
+.system-status b{margin-left:5px;padding:3px 5px;border:1px solid var(--line);font-size:8px;font-weight:400;color:var(--muted)}
+.section-heading>div:first-child:before,.tools-title>div:first-child:before{display:block;margin-bottom:5px;color:var(--orange);font:500 8px 'DM Mono',monospace;letter-spacing:1.15px}
+#categories .section-heading>div:first-child:before{content:'01  /  INPUT FORMATS'}
+#tools .tools-title>div:first-child:before{content:'02  /  AVAILABLE TOOLS'}
+.upload-card{position:relative}
+.upload-card:before{content:'INPUT  /  01';position:absolute;top:10px;right:12px;color:#9aa398;font:500 8px 'DM Mono',monospace;letter-spacing:.8px}
+.upload-card:after{content:'';position:absolute;top:-1px;left:-1px;width:18px;height:18px;border-top:2px solid var(--orange);border-left:2px solid var(--orange);pointer-events:none}
+.category-card:focus-visible,.tool-card:focus-visible,.primary-btn:focus-visible{outline:2px solid var(--orange);outline-offset:-3px}
+.category-card:hover .category-icon,.tool-card:hover .tool-icon{border-color:var(--orange)}
+@media(max-width:600px){.system-status{font-size:8px;gap:6px}.upload-card:before{top:8px;right:9px;font-size:7px}}
