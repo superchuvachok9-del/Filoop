@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowRight, AudioLines, Archive, FileImage, FileText, FileVideo, File,
-  Search, Upload, Clock3, Star, ShieldCheck, Zap, ChevronRight, X,
-  Menu, Settings2, ScanText, Presentation, BookOpen, Layers3
+  AudioLines, Archive, FileImage, FileText, FileVideo, File,
+  Search, Upload, ChevronRight, X, ScanText, Presentation, BookOpen, Layers3
 } from 'lucide-react';
 
 declare global {
@@ -58,7 +57,6 @@ export default function App() {
   }, []);
   const [active, setActive] = useState<Category>('all');
   const [query, setQuery] = useState('');
-  const [mobileMenu, setMobileMenu] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [notice, setNotice] = useState('');
   const [activeTool, setActiveTool] = useState<ToolItem | null>(null);
@@ -175,29 +173,20 @@ export default function App() {
   return <div className="app-shell">
     <header className="topbar">
       <a className="brand" href="#"><span className="brand-mark"><Layers3 size={21}/></span><span>filoop<span className="brand-dot">.</span></span></a>
-      <nav className={mobileMenu ? 'nav nav-open' : 'nav'}>
-        <a className="nav-active" href="#tools">Инструменты</a>
-        <a href="#categories">Форматы</a>
-        <a href="#how">Как это работает</a>
-      </nav>
-      <div className="top-actions"><button className="icon-btn" aria-label="Настройки"><Settings2 size={19}/></button><button className="menu-btn" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Меню"><Menu/></button><button className="history-btn"><Clock3 size={16}/> История</button></div>
+      <div className="top-actions"><span className="minimal-caption">FILE CONVERTER</span></div>
     </header>
 
     <main>
       <section className="hero">
         <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-dot"/> ВСЁ ДЛЯ ВАШИХ ФАЙЛОВ</div>
-          <h1>Файлы. Форматы.<br/><span>Всё просто.</span></h1>
-          <p>Конвертируйте, сжимайте и редактируйте файлы в одном месте. Без сложных программ и лишних действий.</p>
-          <div className="hero-points"><span><ShieldCheck size={15}/> Просто и удобно</span><span><Zap size={15}/> Быстрые инструменты</span></div>
+          <h1>Конвертер<br/><span>файлов.</span></h1>
         </div>
         <div className="upload-card" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); chooseFile(e.dataTransfer.files[0]); }}>
           <div className="upload-icon"><Upload size={25}/></div>
-          <h2>Перетащите файл сюда</h2>
-          <p>или выберите его на устройстве</p>
+          <h2>Выберите файл</h2>
           <button className="primary-btn" onClick={() => inputRef.current?.click()}><Upload size={17}/> Выбрать файл</button>
           <input ref={inputRef} type="file" accept={activeTool?.category === 'image' ? 'image/*' : undefined} hidden onChange={e => { chooseFile(e.target.files?.[0]); e.currentTarget.value = ''; }}/>
-          <div className="upload-foot">Отправка файлов до 45 МБ <span>·</span> Результат придёт в Telegram</div>
+          <div className="upload-foot">До 45 МБ</div>
           {selectedFile && <div className="file-selected"><File size={16}/><span>{selectedFile.name}</span><button onClick={() => {setSelectedFile(null);setNotice('');setProcessedUrl('');}} aria-label="Убрать файл"><X size={15}/></button></div>}
           {activeTool && <div className="active-operation"><b>{activeTool.title}</b><span>{activeTool.detail}</span></div>}
           {activeTool?.category === 'image' && selectedFile && <div className="image-options">
@@ -211,10 +200,8 @@ export default function App() {
         <div className="hero-orb orb-one"/><div className="hero-orb orb-two"/>
       </section>
 
-      <section className="trust-row"><div><ShieldCheck/><span><b>Безопасная обработка</b><small>Временное хранение файлов</small></span></div><div><Zap/><span><b>Просто начать</b><small>Без установки программ</small></span></div><div><Star/><span><b>Много инструментов</b><small>В одном приложении</small></span></div></section>
-
       <section className="section" id="categories">
-        <div className="section-heading"><div><div className="eyebrow">НАВЕДИТЕ ПОРЯДОК</div><h2>Что нужно сделать?</h2><p>Выберите категорию или найдите нужный инструмент.</p></div>
+        <div className="section-heading"><div><h2>Форматы</h2></div>
           <label className="search-box"><Search size={18}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Найти инструмент..."/>{query && <button onClick={() => setQuery('')}><X size={15}/></button>}</label>
         </div>
         <div className="category-grid">
@@ -223,13 +210,13 @@ export default function App() {
       </section>
 
       <section className="section tools-section" id="tools">
-        <div className="tools-title"><div><div className="eyebrow">ПОЛЕЗНОЕ ПОД РУКОЙ</div><h2>{active === 'all' ? 'Популярные инструменты' : categories.find(c => c.id === active)?.title}</h2></div><button className="text-btn" onClick={() => setActive('all')}>Все инструменты <ArrowRight size={16}/></button></div>
+        <div className="tools-title"><div><h2>{active === 'all' ? 'Инструменты' : categories.find(c => c.id === active)?.title}</h2></div><button className="text-btn" onClick={() => setActive('all')}>Все</button></div>
         <div className="tool-grid">{visibleTools.map((tool, i) => {const Icon = tool.icon; return <button className="tool-card" key={tool.title} onClick={() => {pendingToolRef.current = null;setActiveTool(tool);setProcessedUrl('');setProcessedName('');setNotice(selectedFile ? (selectedFile.type.startsWith('image/') && tool.category === 'image' ? 'Инструмент выбран. Нажмите «Обработать и отправить».' : 'Для этого инструмента выбранный файл не подходит или операция пока недоступна.') : 'Инструмент выбран. Теперь нажмите «Выбрать файл» вверху.');window.scrollTo({top:0,behavior:'smooth'});}}><span className="tool-icon"><Icon size={20}/></span><span className="tool-content"><b>{tool.title}</b><small>{tool.detail}</small></span><ArrowRight size={17} className="tool-arrow"/></button>;})}</div>
         {visibleTools.length === 0 && <div className="empty-state">Ничего не найдено. Попробуйте другое название.</div>}
       </section>
 
-      <section className="bottom-banner" id="how"><div className="banner-icon"><Zap size={23}/></div><div><h3>Работа с файлами без лишней суеты</h3><p>Выберите инструмент, загрузите файл и получите готовый результат.</p></div><button onClick={() => window.scrollTo({top:0,behavior:'smooth'})}>Начать <ArrowRight size={16}/></button></section>
+
     </main>
-    <footer><a className="brand footer-brand" href="#"><span className="brand-mark"><Layers3 size={18}/></span><span>filoop<span className="brand-dot">.</span></span></a><span>Удобные инструменты для ваших файлов.</span><span>© 2026 Filoop</span></footer>
+
   </div>;
 }
