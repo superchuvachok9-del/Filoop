@@ -173,7 +173,7 @@ export default function App() {
   return <div className="app-shell">
     <header className="topbar">
       <a className="brand" href="#" aria-label="Filoop"><span className="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 11.5h8.5a4.5 4.5 0 0 1 0 9H15a4.5 4.5 0 0 0 0 9h8.5" /><path d="M24 20.5h-8.5a4.5 4.5 0 0 1 0-9H17a4.5 4.5 0 0 0 0-9H8.5" /></svg></span><span className="brand-name">filoop</span></a>
-      <div className="top-actions"><span className="minimal-caption">FILE CONVERTER</span></div>
+      <div className="top-actions"><span className="system-status"><i/> SYSTEM ONLINE <b>V.01</b></span></div>
     </header>
 
     <main>
@@ -187,7 +187,7 @@ export default function App() {
           <h2>Выберите файл</h2>
           <button className="primary-btn" onClick={() => inputRef.current?.click()}><Upload size={17}/> Выбрать файл</button>
           <input ref={inputRef} type="file" accept={activeTool?.category === 'image' ? 'image/*' : undefined} hidden onChange={e => { chooseFile(e.target.files?.[0]); e.currentTarget.value = ''; }}/>
-          <div className="upload-foot">До 45 МБ</div>
+          <div className="upload-foot">INPUT LIMIT <span>//</span> 45 MB</div>
           {selectedFile && <div className="file-selected"><File size={16}/><span>{selectedFile.name}</span><button onClick={() => {setSelectedFile(null);setNotice('');setProcessedUrl('');}} aria-label="Убрать файл"><X size={15}/></button></div>}
           {activeTool && <div className="active-operation"><b>{activeTool.title}</b><span>{activeTool.detail}</span></div>}
           {activeTool?.category === 'image' && selectedFile && <div className="image-options">
