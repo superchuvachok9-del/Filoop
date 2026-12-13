@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 :root{font-family:'Manrope',Arial,sans-serif;color:#18221d;background:#f5f7ef;font-synthesis:none;text-rendering:optimizeLegibility;font-weight:400;--paper:#f5f7ef;--ink:#18221d;--muted:#758078;--line:#dce4d8;--orange:#c47a3c;--lime:#c8f36a}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px;background:var(--paper)}button,input{font:inherit}button{cursor:pointer}.app-shell{max-width:1480px;margin:auto;padding:0 6.5%}
 .topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ink)}
@@ -68,12 +68,12 @@ footer{min-height:77px;border-top:1px solid var(--ink);display:flex;align-items:
 
 
 /* Filoop brand identity */
-.brand{gap:10px;font-family:'Manrope',sans-serif;font-size:27px;font-weight:800;letter-spacing:-2px}
+.brand{gap:11px;font-family:'Space Grotesk',sans-serif;font-size:29px;font-weight:700;letter-spacing:-1.8px}
 .brand-mark{width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--orange);display:grid;place-items:center}
 .brand-mark svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.brand-name{color:var(--ink);font-family:'Manrope',sans-serif;font-weight:800;letter-spacing:-1.9px}
+.brand-name{color:var(--ink);font-family:'Space Grotesk',sans-serif;font-size:29px;font-weight:700;letter-spacing:-1.8px;line-height:1}
 .brand-dot{display:none}
-@media(max-width:600px){.brand{font-size:25px}.brand-mark{width:32px;height:32px}}
+@media(max-width:600px){.brand{font-size:26px}.brand-name{font-size:27px}.brand-mark{width:32px;height:32px}}
 
 
 
@@ -97,3 +97,23 @@ footer{min-height:77px;border-top:1px solid var(--ink);display:flex;align-items:
 .category-card:focus-visible,.tool-card:focus-visible,.primary-btn:focus-visible{outline:2px solid var(--orange);outline-offset:-3px}
 .category-card:hover .category-icon,.tool-card:hover .tool-icon{border-color:var(--orange)}
 @media(max-width:600px){.system-status{font-size:8px;gap:6px}.upload-card:before{top:8px;right:9px;font-size:7px}}
+
+
+/* Refined header lockup */
+.topbar{height:76px;border-bottom:1px solid var(--line);position:relative}
+.topbar:after{content:'';position:absolute;left:0;bottom:-1px;width:58px;height:1px;background:var(--orange)}
+.brand{gap:12px;letter-spacing:0}
+.brand-mark{width:36px;height:36px;border-radius:8px}
+.brand-mark svg{width:26px;height:26px}
+.brand-name{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-1.7px;font-size:29px}
+.top-meta{display:flex;align-items:center;gap:10px;color:var(--muted);font:500 8px 'DM Mono',monospace;letter-spacing:1.15px}
+.top-meta:before{content:'';width:16px;height:1px;background:var(--orange)}
+.top-meta b{display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--line);color:var(--ink);font:500 9px 'DM Mono',monospace;letter-spacing:0}
+@media(max-width:600px){
+  .topbar{height:65px}
+  .brand{gap:10px}
+  .brand-name{font-size:27px}
+  .top-meta{font-size:7px;gap:7px}
+  .top-meta:before{width:10px}
+  .top-meta b{width:23px;height:23px}
+}
