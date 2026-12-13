@@ -102,7 +102,7 @@ function readTar(bytes: Uint8Array): Record<string, Uint8Array> {
   if (!Object.keys(files).length) throw new Error('В TAR-архиве не найдено файлов.');
   return files;
 }
-\nexport async function convertTextOrArchive(file: File, operation: string, files: File[] = [file]): Promise<ConversionOutput> {
+export async function convertTextOrArchive(file: File, operation: string, files: File[] = [file]): Promise<ConversionOutput> {
   const base = file.name.replace(/\.[^.]+$/, '') || 'filoop-file';
   const extension = file.name.split('.').pop()?.toLowerCase() || '';
   const text = await file.text();
