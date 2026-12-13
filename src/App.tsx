@@ -41,10 +41,10 @@ function FiloopIcon({ kind }: { kind: IconKind }) {
 
 const categories = [
   { id: 'image', title: 'Изображения', subtitle: 'JPG, PNG, WEBP, SVG', icon: 'image' },
-  { id: 'document', title: 'Текст и таблицы', subtitle: 'TXT, HTML, JSON, CSV', icon: 'document' },
+  { id: 'document', title: 'Документы', subtitle: 'PDF, TXT, HTML, JSON, CSV', icon: 'document' },
   { id: 'audio', title: 'Аудио', subtitle: 'MP3, WAV, FLAC — скоро', icon: 'audio' },
   { id: 'video', title: 'Видео', subtitle: 'MP4, MOV, WEBM — скоро', icon: 'video' },
-  { id: 'archive', title: 'Сжатие', subtitle: 'GZIP', icon: 'archive' },
+  { id: 'archive', title: 'Архивы', subtitle: 'ZIP, GZIP', icon: 'archive' },
   { id: 'other', title: 'Другие форматы', subtitle: 'EPUB, DOCX, PDF — скоро', icon: 'layers' },
 ] as const;
 
@@ -60,6 +60,9 @@ const tools: ToolItem[] = [
   { title: 'JSON в CSV', detail: 'Массив JSON → таблица CSV', category: 'document', icon: 'document' },
   { title: 'TXT в HTML', detail: 'Обернуть текст в HTML-документ', category: 'document', icon: 'document' },
   { title: 'HTML в TXT', detail: 'Извлечь обычный текст из HTML', category: 'document', icon: 'document' },
+  { title: 'PDF объединить', detail: 'Объединить несколько PDF в один', category: 'document', icon: 'document' },
+  { title: 'PDF разделить', detail: 'Каждую страницу сохранить в ZIP', category: 'document', icon: 'document' },
+  { title: 'ZIP создать', detail: 'Упаковать несколько файлов в архив', category: 'archive', icon: 'archive', popular: true },
   { title: 'GZIP сжать', detail: 'Сжать файл в формат .gz', category: 'archive', icon: 'archive', popular: true },
   { title: 'GZIP распаковать', detail: 'Извлечь файл из .gz', category: 'archive', icon: 'archive' },
 ];
@@ -74,6 +77,7 @@ export default function App() {
   const [active, setActive] = useState<Category>('all');
   const [query, setQuery] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [notice, setNotice] = useState('');
   const [activeTool, setActiveTool] = useState<ToolItem | null>(null);
   const [processedUrl, setProcessedUrl] = useState('');
@@ -96,6 +100,7 @@ export default function App() {
     pendingToolRef.current = null;
     const effectiveTool = requestedTool ?? tools[0];
     setSelectedFile(file);
+    setSelectedFiles([file]);
     setProcessedUrl('');
     setProcessedName('');
     setActiveTool(effectiveTool);
@@ -115,7 +120,7 @@ export default function App() {
       setProcessedUrl('');
       setProcessedName('');
       try {
-        const output = await convertTextOrArchive(file, tool.title);
+        const output = await convertTextOrArchive(file, tool.title, selectedFiles.length ? selectedFiles : [file]);
         setProcessedName(output.fileName);
         setProcessedUrl(URL.createObjectURL(output.blob));
         const initData = window.Telegram?.WebApp?.initData;
@@ -224,9 +229,16 @@ export default function App() {
           <div className="upload-icon"><Upload size={25}/></div>
           <h2>Выберите файл</h2>
           <button className="primary-btn" onClick={() => inputRef.current?.click()}><Upload size={17}/> Выбрать файл</button>
-          <input ref={inputRef} type="file" accept={activeTool?.category === 'image' ? 'image/*' : undefined} hidden onChange={e => { chooseFile(e.target.files?.[0]); e.currentTarget.value = ''; }}/>
+          <input ref={inputRef} type="file" accept={activeTool?.category === 'image' ? 'image/*' : undefined} multiple={activeTool?.title === 'ZIP создать' || activeTool?.title === 'PDF объединить'} hidden onChange={e => {
+            const files = Array.from(e.target.files || []);
+            if (files.length && (activeTool?.title === 'ZIP создать' || activeTool?.title === 'PDF объединить')) {
+              setSelectedFiles(files); setSelectedFile(files[0]); setProcessedUrl(''); setProcessedName('');
+              setNotice(`Выбрано файлов: ${files.length}. Нажмите «Обработать и отправить».`);
+            } else chooseFile(files[0]);
+            e.currentTarget.value = '';
+          }}/>
           <div className="upload-foot">INPUT LIMIT <span>//</span> 45 MB</div>
-          {selectedFile && <div className="file-selected"><File size={16}/><span>{selectedFile.name}</span><button onClick={() => {setSelectedFile(null);setNotice('');setProcessedUrl('');}} aria-label="Убрать файл"><X size={15}/></button></div>}
+          {selectedFile && <div className="file-selected"><File size={16}/><span>{selectedFile.name}{selectedFiles.length > 1 ? ` + ещё ${selectedFiles.length - 1}` : ''}</span><button onClick={() => {setSelectedFile(null);setSelectedFiles([]);setNotice('');setProcessedUrl('');}} aria-label="Убрать файл"><X size={15}/></button></div>}
           {selectedFile && selectedFile.type.startsWith('image/') && activeTool?.category === 'image' && <div className="format-select-row"><label htmlFor="output-format">Формат на выходе</label><select id="output-format" value={outputFormat} onChange={e => {setOutputFormat(e.target.value as 'jpg' | 'png' | 'webp');setProcessedUrl('');setNotice('Формат изменён. Нажмите «Обработать и отправить».');}}><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WEBP</option></select></div>}
           {activeTool?.category === 'image' && selectedFile && <div className="image-options">
             {activeTool.title.toLowerCase().includes('сжать') && <label>Качество <strong>{Math.round(quality * 100)}%</strong><input type="range" min="0.2" max="1" step="0.05" value={quality} onChange={e => setQuality(Number(e.target.value))}/></label>}
