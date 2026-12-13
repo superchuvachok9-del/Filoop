@@ -44,7 +44,7 @@ export async function convertTextOrArchive(file: File, operation: string): Promi
 
   if (operation === 'GZIP сжать') {
     const compressed = gzipSync(new Uint8Array(await file.arrayBuffer()), { level: 6 });
-    return { blob: new Blob([compressed], { type: 'application/gzip' }), fileName: `${file.name}.gz` };
+    return { blob: new Blob([compressed.slice().buffer as ArrayBuffer], { type: 'application/gzip' }), fileName: `${file.name}.gz` };
   }
 
   if (operation === 'GZIP распаковать') {
@@ -52,7 +52,7 @@ export async function convertTextOrArchive(file: File, operation: string): Promi
     try {
       const unpacked = gunzipSync(new Uint8Array(await file.arrayBuffer()));
       const outputName = file.name.replace(/\.(gz|gzip)$/i, '') || 'unpacked-file';
-      return { blob: new Blob([unpacked]), fileName: outputName };
+      return { blob: new Blob([unpacked.slice().buffer as ArrayBuffer]), fileName: outputName };
     } catch {
       throw new Error('Не удалось распаковать GZIP. Возможно, файл повреждён.');
     }
