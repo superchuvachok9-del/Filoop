@@ -188,3 +188,30 @@ footer{min-height:77px;border-top:1px solid var(--ink);display:flex;align-items:
   .tool-icon{width:36px;height:36px;border-radius:10px}
 }
 
+
+
+/* Output format selector */
+.format-select-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-top:10px;
+  padding:10px 12px;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--muted);
+  font:500 10px 'DM Mono',monospace;
+}
+.format-select-row select{
+  min-width:105px;
+  padding:8px 28px 8px 10px;
+  border:1px solid var(--ink);
+  border-radius:0;
+  outline:none;
+  background:var(--paper);
+  color:var(--ink);
+  font:600 10px 'DM Mono',monospace;
+  cursor:pointer;
+}
+.format-select-row select:focus{border-color:var(--orange);outline:1px solid var(--orange)}
