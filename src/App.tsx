@@ -42,10 +42,10 @@ function FiloopIcon({ kind }: { kind: IconKind }) {
 const categories = [
   { id: 'image', title: 'Изображения', subtitle: 'JPG, PNG, WEBP, SVG', icon: 'image' },
   { id: 'document', title: 'Текст и таблицы', subtitle: 'TXT, HTML, JSON, CSV', icon: 'document' },
-  { id: 'audio', title: 'Аудио', subtitle: 'MP3, WAV, FLAC, M4A', icon: 'audio' },
-  { id: 'video', title: 'Видео', subtitle: 'MP4, MOV, WEBM, MKV', icon: 'video' },
+  { id: 'audio', title: 'Аудио', subtitle: 'MP3, WAV, FLAC — скоро', icon: 'audio' },
+  { id: 'video', title: 'Видео', subtitle: 'MP4, MOV, WEBM — скоро', icon: 'video' },
   { id: 'archive', title: 'Сжатие', subtitle: 'GZIP', icon: 'archive' },
-  { id: 'other', title: 'Другие форматы', subtitle: 'Книги, презентации и другое', icon: 'layers' },
+  { id: 'other', title: 'Другие форматы', subtitle: 'EPUB, DOCX, PDF — скоро', icon: 'layers' },
 ] as const;
 
 const tools: ToolItem[] = [
@@ -233,6 +233,7 @@ export default function App() {
             {activeTool.title.toLowerCase().includes('размер') && <label>Максимальная ширина <strong>{resizeWidth} px</strong><input type="range" min="320" max="3000" step="80" value={resizeWidth} onChange={e => setResizeWidth(Number(e.target.value))}/></label>}
             <button className="primary-btn process-btn" disabled={processing} onClick={() => processFile(selectedFile, activeTool!)}>{processing ? 'Обработка…' : 'Обработать и отправить'}</button>
           </div>}
+          {selectedFile && activeTool && activeTool.category !== 'image' && <button className="primary-btn process-btn" disabled={processing} onClick={() => processFile(selectedFile, activeTool)}>{processing ? 'Обработка…' : 'Обработать и отправить'}</button>}
           {notice && <div className="notice">{notice}</div>}
           {processedUrl && <a className="download-btn" href={processedUrl} download={processedName}>Скачать результат <ArrowRight size={16}/></a>}
         </div>
