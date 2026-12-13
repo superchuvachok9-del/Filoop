@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { convertTextOrArchive } from './converters';
 import {
   ArrowRight, File, Search, Upload, ChevronRight, X
 } from 'lucide-react';
@@ -40,28 +41,27 @@ function FiloopIcon({ kind }: { kind: IconKind }) {
 
 const categories = [
   { id: 'image', title: 'Изображения', subtitle: 'JPG, PNG, WEBP, SVG', icon: 'image' },
-  { id: 'document', title: 'Документы', subtitle: 'PDF, DOCX, TXT, XLSX', icon: 'document' },
+  { id: 'document', title: 'Текст и таблицы', subtitle: 'TXT, HTML, JSON, CSV', icon: 'document' },
   { id: 'audio', title: 'Аудио', subtitle: 'MP3, WAV, FLAC, M4A', icon: 'audio' },
   { id: 'video', title: 'Видео', subtitle: 'MP4, MOV, WEBM, MKV', icon: 'video' },
-  { id: 'archive', title: 'Архивы', subtitle: 'ZIP, 7Z, TAR', icon: 'archive' },
+  { id: 'archive', title: 'Сжатие', subtitle: 'GZIP', icon: 'archive' },
   { id: 'other', title: 'Другие форматы', subtitle: 'Книги, презентации и другое', icon: 'layers' },
 ] as const;
 
 const tools: ToolItem[] = [
-  { title: 'Изображение в JPG', detail: 'PNG, WEBP, HEIC → JPG', category: 'image', icon: 'image', popular: true },
-  { title: 'Изображение в PNG', detail: 'JPG, WEBP, SVG → PNG', category: 'image', icon: 'image', popular: true },
-  { title: 'Сжать изображение', detail: 'Уменьшить размер без лишнего качества', category: 'image', icon: 'image', popular: true },
-  { title: 'Изменить размер', detail: 'Уменьшить разрешение изображения', category: 'image', icon: 'image' },
-  { title: 'PDF в Word', detail: 'PDF → DOCX', category: 'document', icon: 'document', popular: true },
-  { title: 'Word в PDF', detail: 'DOCX → PDF', category: 'document', icon: 'document', popular: true },
-  { title: 'Объединить PDF', detail: 'Собрать несколько файлов в один', category: 'document', icon: 'document' },
-  { title: 'Разделить PDF', detail: 'Извлечь нужные страницы', category: 'document', icon: 'document' },
-  { title: 'MP3 в WAV', detail: 'Преобразование аудиоформатов', category: 'audio', icon: 'audio' },
-  { title: 'Видео в MP4', detail: 'Преобразование видеоформатов', category: 'video', icon: 'video' },
-  { title: 'Распаковать ZIP', detail: 'Извлечь файлы из архива', category: 'archive', icon: 'archive' },
-  { title: 'OCR — распознать текст', detail: 'Извлечь текст из скана или изображения', category: 'document', icon: 'scan' },
-  { title: 'EPUB в PDF', detail: 'Преобразование электронных книг', category: 'other', icon: 'book' },
-  { title: 'PPTX в PDF', detail: 'Преобразование презентаций', category: 'other', icon: 'presentation' },
+  { title: 'Изображение в JPG', detail: 'PNG, WEBP → JPG', category: 'image', icon: 'image', popular: true },
+  { title: 'Изображение в PNG', detail: 'JPG, WEBP → PNG', category: 'image', icon: 'image', popular: true },
+  { title: 'Изображение в WEBP', detail: 'JPG, PNG → WEBP', category: 'image', icon: 'image' },
+  { title: 'Сжать изображение', detail: 'Уменьшить размер файла', category: 'image', icon: 'image', popular: true },
+  { title: 'Изменить размер', detail: 'Изменить ширину изображения', category: 'image', icon: 'image' },
+  { title: 'JSON форматировать', detail: 'Сделать JSON читаемым', category: 'document', icon: 'document', popular: true },
+  { title: 'JSON сжать', detail: 'Убрать лишние пробелы в JSON', category: 'document', icon: 'document' },
+  { title: 'CSV в JSON', detail: 'Таблица CSV → массив JSON', category: 'document', icon: 'document', popular: true },
+  { title: 'JSON в CSV', detail: 'Массив JSON → таблица CSV', category: 'document', icon: 'document' },
+  { title: 'TXT в HTML', detail: 'Обернуть текст в HTML-документ', category: 'document', icon: 'document' },
+  { title: 'HTML в TXT', detail: 'Извлечь обычный текст из HTML', category: 'document', icon: 'document' },
+  { title: 'GZIP сжать', detail: 'Сжать файл в формат .gz', category: 'archive', icon: 'archive', popular: true },
+  { title: 'GZIP распаковать', detail: 'Извлечь файл из .gz', category: 'archive', icon: 'archive' },
 ];
 
 export default function App() {
@@ -100,11 +100,7 @@ export default function App() {
     setProcessedName('');
     setActiveTool(effectiveTool);
     setOutputFormat(effectiveTool.title.includes('PNG') ? 'png' : effectiveTool.title.includes('JPG') ? 'jpg' : 'webp');
-    if (effectiveTool.category !== 'image') {
-      setNotice('Этот формат обработки пока не реализован. Сейчас доступны операции с изображениями.');
-      return;
-    }
-    if (!file.type.startsWith('image/')) {
+    if (effectiveTool.category === 'image' && !file.type.startsWith('image/')) {
       setNotice('Для этой операции нужен файл изображения.');
       return;
     }
@@ -113,8 +109,41 @@ export default function App() {
 
   const processFile = async (file: File, tool: ToolItem) => {
     if (processing) return;
-    if (tool.category !== 'image' || !file.type.startsWith('image/')) {
-      setNotice('Выберите поддерживаемое изображение.');
+    if (tool.category !== 'image') {
+      setProcessing(true);
+      setNotice('Обработка файла…');
+      setProcessedUrl('');
+      setProcessedName('');
+      try {
+        const output = await convertTextOrArchive(file, tool.title);
+        setProcessedName(output.fileName);
+        setProcessedUrl(URL.createObjectURL(output.blob));
+        const initData = window.Telegram?.WebApp?.initData;
+        if (!initData) {
+          setNotice('Файл готов. Откройте Filoop через Telegram, чтобы отправить его боту, или скачайте результат ниже.');
+          return;
+        }
+        if (output.blob.size > 45 * 1024 * 1024) {
+          setNotice('Результат больше лимита отправки 45 МБ. Скачайте его ниже.');
+          return;
+        }
+        setNotice('Файл готов. Отправляем его в чат с ботом…');
+        const formData = new FormData();
+        formData.append('file', output.blob, output.fileName);
+        formData.append('initData', initData);
+        const response = await fetch('/api/send-result', { method: 'POST', body: formData });
+        const result = await response.json().catch(() => ({})) as { error?: string; ok?: boolean };
+        if (!response.ok || !result.ok) throw new Error(result.error || 'Не удалось отправить файл в Telegram.');
+        setNotice(`Готово! Файл «${output.fileName}» отправлен в чат с @Filoop_bot.`);
+      } catch (error) {
+        setNotice(error instanceof Error ? error.message : 'Не удалось обработать файл.');
+      } finally {
+        setProcessing(false);
+      }
+      return;
+    }
+    if (!file.type.startsWith('image/')) {
+      setNotice('Для этой операции нужен файл изображения.');
       return;
     }
     setProcessing(true);
