@@ -1,4 +1,5 @@
-import { gunzipSync, gzipSync } from 'fflate';
+import { gunzipSync, gzipSync, zipSync } from 'fflate';
+import { PDFDocument } from 'pdf-lib';
 
 export type ConversionOutput = {
   blob: Blob;
@@ -38,9 +39,54 @@ function escapeHtml(value: string): string {
   })[char] || char);
 }
 
-export async function convertTextOrArchive(file: File, operation: string): Promise<ConversionOutput> {
+export async function convertTextOrArchive(file: File, operation: string, files: File[] = [file]): Promise<ConversionOutput> {
   const base = file.name.replace(/\.[^.]+$/, '') || 'filoop-file';
   const extension = file.name.split('.').pop()?.toLowerCase() || '';
+
+  if (operation === 'ZIP создать') {
+    if (files.length === 0) throw new Error('Выберите хотя бы один файл для архива.');
+    const entries: Record<string, Uint8Array> = {};
+    for (const item of files) {
+      const safeName = item.name.replace(/[\\/\\0]/g, '_').replace(/^\\.+/, '') || 'file';
+      let name = safeName;
+      let suffix = 2;
+      while (entries[name]) {
+        const dot = safeName.lastIndexOf('.');
+        name = dot > 0 ? `${safeName.slice(0, dot)}-${suffix++}${safeName.slice(dot)}` : `${safeName}-${suffix++}`;
+      }
+      entries[name] = new Uint8Array(await item.arrayBuffer());
+    }
+    const archive = zipSync(entries, { level: 6 });
+    return { blob: new Blob([archive.slice().buffer as ArrayBuffer], { type: 'application/zip' }), fileName: 'filoop-archive.zip' };
+  }
+
+  if (operation === 'PDF объединить') {
+    if (files.length < 2) throw new Error('Выберите минимум два PDF-файла для объединения.');
+    const merged = await PDFDocument.create();
+    for (const item of files) {
+      if (!item.name.toLowerCase().endsWith('.pdf')) throw new Error('Для объединения выберите только PDF-файлы.');
+      const source = await PDFDocument.load(await item.arrayBuffer());
+      const pages = await merged.copyPages(source, source.getPageIndices());
+      pages.forEach(page => merged.addPage(page));
+    }
+    const bytes = await merged.save();
+    return { blob: new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' }), fileName: 'merged.pdf' };
+  }
+
+  if (operation === 'PDF разделить') {
+    if (extension !== 'pdf') throw new Error('Для этой операции выберите файл PDF.');
+    const source = await PDFDocument.load(await file.arrayBuffer());
+    const pageFiles: Record<string, Uint8Array> = {};
+    for (let index = 0; index < source.getPageCount(); index++) {
+      const single = await PDFDocument.create();
+      const [page] = await single.copyPages(source, [index]);
+      single.addPage(page);
+      const pageBytes = await single.save();
+      pageFiles[`page-${String(index + 1).padStart(3, '0')}.pdf`] = new Uint8Array(pageBytes);
+    }
+    const archive = zipSync(pageFiles, { level: 0 });
+    return { blob: new Blob([archive.slice().buffer as ArrayBuffer], { type: 'application/zip' }), fileName: `${base}-pages.zip` };
+  }
 
   if (operation === 'GZIP сжать') {
     const compressed = gzipSync(new Uint8Array(await file.arrayBuffer()), { level: 6 });
