@@ -175,7 +175,7 @@ export default function App() {
       <section className="hero">
         <div className="hero-copy">
           <div className="terminal-kicker"><span className="terminal-prompt">&gt;</span><span>FILE CONVERSION TOOL</span></div>
-          <h1>Конвертер<br/><span>файлов.</span></h1>
+          <h1>Конвертер<span>.</span></h1>
         </div>
         <div className="upload-card" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); chooseFile(e.dataTransfer.files[0]); }}>
           <div className="upload-icon"><Upload size={25}/></div>
