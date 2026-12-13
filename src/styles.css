@@ -81,8 +81,6 @@ footer{min-height:77px;border-top:1px solid var(--ink);display:flex;align-items:
 /* Subtle terminal accent */
 .terminal-kicker{display:flex;align-items:center;gap:9px;margin:0 0 13px;color:var(--muted);font:500 9px 'DM Mono',monospace;letter-spacing:1.15px}
 .terminal-prompt{color:var(--orange);font-size:13px;font-weight:500}
-.terminal-kicker i{font-style:normal;color:var(--orange);border:1px solid var(--line);padding:3px 6px;font-size:8px;letter-spacing:.7px}
-.terminal-kicker i:before{content:'●';font-size:7px;margin-right:5px}
 @media(max-width:600px){.terminal-kicker{margin-bottom:10px;font-size:8px}}
 
 
