@@ -173,13 +173,13 @@ export default function App() {
   return <div className="app-shell">
     <header className="topbar">
       <a className="brand" href="#" aria-label="Filoop"><span className="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 11.5h8.5a4.5 4.5 0 0 1 0 9H15a4.5 4.5 0 0 0 0 9h8.5" /><path d="M24 20.5h-8.5a4.5 4.5 0 0 1 0-9H17a4.5 4.5 0 0 0 0-9H8.5" /></svg></span><span className="brand-name">filoop</span></a>
-      <div className="top-actions"><span className="system-status"><i/> SYSTEM ONLINE <b>V.01</b></span></div>
+      <div className="top-actions"><span className="system-status">WEB TOOL <b>01</b></span></div>
     </header>
 
     <main>
       <section className="hero">
         <div className="hero-copy">
-          <div className="terminal-kicker"><span className="terminal-prompt">&gt;</span><span>FILOOP / FILE SYSTEM</span><i>READY</i></div>
+          <div className="terminal-kicker"><span className="terminal-prompt">&gt;</span><span>FILE CONVERSION TOOL</span></div>
           <h1>Конвертер<br/><span>файлов.</span></h1>
         </div>
         <div className="upload-card" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); chooseFile(e.dataTransfer.files[0]); }}>
