@@ -44,7 +44,7 @@ const categories = [
   { id: 'document', title: 'Документы', subtitle: 'PDF, DOCX, XLSX, TXT, HTML, JSON, CSV', icon: 'document' },
   { id: 'audio', title: 'Аудио', subtitle: 'MP3, WAV, FLAC — скоро', icon: 'audio' },
   { id: 'video', title: 'Видео', subtitle: 'MP4, MOV, WEBM — скоро', icon: 'video' },
-  { id: 'archive', title: 'Архивы', subtitle: 'ZIP, GZIP', icon: 'archive' },
+  { id: 'archive', title: 'Архивы', subtitle: 'ZIP, GZIP, TAR', icon: 'archive' },
   { id: 'other', title: 'Другие форматы', subtitle: 'EPUB, DOCX, PDF — скоро', icon: 'layers' },
 ] as const;
 
@@ -71,6 +71,8 @@ const tools: ToolItem[] = [
   { title: 'ZIP создать', detail: 'Упаковать несколько файлов в архив', category: 'archive', icon: 'archive', popular: true },
   { title: 'GZIP сжать', detail: 'Сжать файл в формат .gz', category: 'archive', icon: 'archive', popular: true },
   { title: 'GZIP распаковать', detail: 'Извлечь файл из .gz', category: 'archive', icon: 'archive' },
+  { title: 'ZIP в TAR', detail: 'Преобразовать ZIP-архив в TAR', category: 'archive', icon: 'archive' },
+  { title: 'TAR в ZIP', detail: 'Преобразовать TAR или TAR.GZ в ZIP', category: 'archive', icon: 'archive' },
 ];
 
 export default function App() {
