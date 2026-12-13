@@ -74,3 +74,88 @@ footer{min-height:77px;border-top:1px solid var(--ink);display:flex;align-items:
 .brand-name{color:var(--ink);font-family:'Manrope',sans-serif;font-weight:800;letter-spacing:-1.9px}
 .brand-dot{display:none}
 @media(max-width:600px){.brand{font-size:25px}.brand-mark{width:32px;height:32px}}
+
+
+/* Full Filoop colour system */
+:root{
+  --paper:#f5f7ef;
+  --ink:#18221d;
+  --muted:#758078;
+  --line:#e0e7dc;
+  --orange:#9a83ed;
+  --lime:#c8f36a;
+  --surface:#ffffff;
+  --surface-soft:#edf3e7;
+  --purple:#8e79e8;
+  --blue:#83c9e8;
+  --coral:#ff9b83;
+}
+body{background:var(--paper);color:var(--ink)}
+.app-shell{max-width:1360px}
+.topbar{border-bottom:1px solid var(--line)}
+.brand-mark{background:var(--ink);color:var(--lime);border-radius:11px}
+.brand-name{font-weight:800;letter-spacing:-2.2px}
+.minimal-caption{color:#8b958c;letter-spacing:1.6px}
+.hero{padding:42px 0 34px}
+.hero-copy h1{font-size:clamp(34px,4.2vw,52px);letter-spacing:-2.8px;color:var(--ink)}
+.hero-copy h1 span{color:#8c78df}
+.upload-card{max-width:none;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 12px 35px rgba(30,52,36,.055)}
+.upload-card h2{font-family:'Manrope',sans-serif;font-size:18px;font-weight:800}
+.primary-btn{background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:11px;padding:13px 18px;font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;transition:background .18s,transform .18s}
+.primary-btn:hover{background:#344a3c;color:var(--lime);transform:translateY(-1px)}
+.upload-foot{font-family:'DM Mono',monospace;color:#8a968c}
+.file-selected,.active-operation{background:#f4f7ef;border:1px solid var(--line);border-radius:12px}
+.notice{font-family:'Manrope',sans-serif;color:#506054}
+.section{padding-top:38px}
+.section h2,.tools-title h2{font-family:'Manrope',sans-serif;font-weight:800;letter-spacing:-1.3px}
+.search-box{background:#fff;border:1px solid var(--line);border-radius:12px}
+.search-box:focus-within{border-color:#9c88ec;box-shadow:0 0 0 3px rgba(156,136,236,.13)}
+.search-box input{font-family:'Manrope',sans-serif;font-size:12px}
+.category-grid,.tool-grid{gap:12px;border:0;margin-top:18px}
+.category-card,.tool-card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:15px;transition:transform .18s,border-color .18s,box-shadow .18s,background .18s}
+.category-card:hover,.tool-card:hover{background:#fff;border-color:#c5d6b8;box-shadow:0 8px 22px rgba(30,52,36,.06);transform:translateY(-2px)}
+.category-active{background:#eaf6d7;border-color:#b8d88b}
+.category-active:hover{background:#eaf6d7}
+.category-icon,.tool-icon{width:38px;height:38px;border:0;border-radius:11px;background:#edf5df;color:#587b37}
+.category-card:nth-child(2) .category-icon,.tool-card:nth-child(3n+2) .tool-icon{background:#f0edff;color:#8069d8}
+.category-card:nth-child(3) .category-icon{background:#e8f5fb;color:#4385a5}
+.category-card:nth-child(4) .category-icon{background:#fff0eb;color:#c97861}
+.category-card:nth-child(5) .category-icon{background:#fff4d9;color:#a78332}
+.category-card:nth-child(6) .category-icon{background:#e9f1f0;color:#527c76}
+.category-text b,.tool-content b{font-family:'Manrope',sans-serif;font-size:12px;font-weight:800}
+.category-text small,.tool-content small{font-family:'Manrope',sans-serif;font-size:10px;color:#89948a}
+.category-arrow,.tool-arrow{color:#87968a}
+.tools-section{padding-top:42px;padding-bottom:48px}
+.tools-title{align-items:center}
+.text-btn{font-family:'Manrope',sans-serif;font-size:11px;text-decoration:none;color:#657b56}
+.text-btn:hover{color:#7b66d4}
+.tool-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tool-card{min-height:67px}
+.tool-icon{background:#edf5df;color:#648a3c}
+.empty-state{font-family:'Manrope',sans-serif}
+.download-btn{background:var(--lime);border:0;border-radius:11px;font-family:'Manrope',sans-serif;font-weight:800}
+.download-btn:hover{background:#b4e84d}
+.image-options label{font-family:'Manrope',sans-serif}
+.image-options label strong{color:#779d45}
+.image-options input{accent-color:#83ad4d}
+@media(max-width:850px){
+  .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .topbar{height:66px}
+  .brand{font-size:25px}
+  .hero{padding:28px 0 22px;gap:12px}
+  .hero-copy h1{font-size:30px;letter-spacing:-1.6px}
+  .upload-card{padding:19px 15px;border-radius:16px}
+  .section{padding-top:28px}
+  .section h2,.tools-title h2{font-size:22px}
+  .category-grid{grid-template-columns:1fr 1fr;gap:9px}
+  .category-card{border-radius:13px;padding:11px 9px}
+  .category-icon{width:32px;height:32px;border-radius:9px}
+  .category-text{margin-left:8px}
+  .category-text b{font-size:10px}
+  .category-text small{font-size:8px}
+  .tools-section{padding-top:34px;padding-bottom:30px}
+  .tool-grid{grid-template-columns:1fr;gap:8px}
+  .tool-card{border-radius:12px;padding:11px}
+}
