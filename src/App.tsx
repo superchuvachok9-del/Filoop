@@ -172,7 +172,7 @@ export default function App() {
 
   return <div className="app-shell">
     <header className="topbar">
-      <a className="brand" href="#"><span className="brand-mark"><Layers3 size={21}/></span><span>filoop<span className="brand-dot">.</span></span></a>
+      <a className="brand" href="#" aria-label="Filoop"><span className="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 11.5h8.5a4.5 4.5 0 0 1 0 9H15a4.5 4.5 0 0 0 0 9h8.5" /><path d="M24 20.5h-8.5a4.5 4.5 0 0 1 0-9H17a4.5 4.5 0 0 0 0-9H8.5" /></svg></span><span className="brand-name">filoop</span></a>
       <div className="top-actions"><span className="minimal-caption">FILE CONVERTER</span></div>
     </header>
 
