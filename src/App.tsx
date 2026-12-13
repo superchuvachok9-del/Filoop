@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AudioLines, Archive, FileImage, FileText, FileVideo, File,
+  ArrowRight, AudioLines, Archive, FileImage, FileText, FileVideo, File,
   Search, Upload, ChevronRight, X, ScanText, Presentation, BookOpen, Layers3
 } from 'lucide-react';
 
