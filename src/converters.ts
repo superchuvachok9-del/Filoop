@@ -1,7 +1,7 @@
 import { gunzipSync, gzipSync, unzipSync, zipSync } from 'fflate';
 import * as XLSX from 'xlsx';
 import mammoth from 'mammoth/mammoth.browser';
-import { PDFDocument } from 'pdf-lib';
+import { degrees, PDFDocument } from 'pdf-lib';
 
 export type ConversionOutput = {
   blob: Blob;
@@ -105,6 +105,7 @@ function readTar(bytes: Uint8Array): Record<string, Uint8Array> {
 \nexport async function convertTextOrArchive(file: File, operation: string, files: File[] = [file]): Promise<ConversionOutput> {
   const base = file.name.replace(/\.[^.]+$/, '') || 'filoop-file';
   const extension = file.name.split('.').pop()?.toLowerCase() || '';
+  const text = await file.text();
 
   if (operation === 'ZIP в TAR') {
     if (extension !== 'zip') throw new Error('Выберите ZIP-архив.');
@@ -202,7 +203,7 @@ function readTar(bytes: Uint8Array): Record<string, Uint8Array> {
   if (operation === 'PDF повернуть') {
     if (extension !== 'pdf') throw new Error('Для этой операции выберите файл PDF.');
     const pdf = await PDFDocument.load(await file.arrayBuffer());
-    pdf.getPages().forEach(page => page.setRotation({ angle: (page.getRotation().angle + 90) % 360 }));
+    pdf.getPages().forEach(page => page.setRotation(degrees((page.getRotation().angle + 90) % 360)));
     const bytes = await pdf.save();
     return { blob: new Blob([bytes], { type: 'application/pdf' }), fileName: `${base}-rotated.pdf` };
   }
@@ -223,7 +224,6 @@ function readTar(bytes: Uint8Array): Record<string, Uint8Array> {
     }
   }
 
-  const text = await file.text();
   if (operation === 'JSON форматировать' || operation === 'JSON сжать') {
     if (extension !== 'json') throw new Error('Для этой операции выберите файл JSON.');
     let parsed: unknown;
