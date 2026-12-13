@@ -1,9 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
-:root{font-family:'Space Grotesk',Arial,sans-serif;color:#171714;background:#f2f0e9;font-synthesis:none;text-rendering:optimizeLegibility;font-weight:400;--paper:#f2f0e9;--ink:#171714;--muted:#77766f;--line:#d5d2c8;--orange:#ff5a24;--lime:#d8f36a}
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{font-family:'Manrope',Arial,sans-serif;color:#171714;background:#f2f0e9;font-synthesis:none;text-rendering:optimizeLegibility;font-weight:400;--paper:#f2f0e9;--ink:#171714;--muted:#77766f;--line:#d5d2c8;--orange:#ff5a24;--lime:#d8f36a}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px;background:var(--paper)}button,input{font:inherit}button{cursor:pointer}.app-shell{max-width:1480px;margin:auto;padding:0 6.5%}
 .topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ink)}
-.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font:700 25px 'Space Grotesk',sans-serif;letter-spacing:-1.8px}.brand-mark{width:29px;height:29px;background:var(--orange);color:var(--ink);display:grid;place-items:center;border-radius:2px}.brand-dot{color:var(--orange)}
-.nav{display:flex;gap:30px;margin-left:55px}.nav a{font:500 12px 'IBM Plex Mono',monospace;color:#77766f;text-decoration:none}.nav a:hover,.nav .nav-active{color:var(--ink);text-decoration:underline;text-decoration-color:var(--orange);text-underline-offset:6px}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font:700 25px 'Manrope',sans-serif;letter-spacing:-1.8px}.brand-mark{width:29px;height:29px;background:var(--orange);color:var(--ink);display:grid;place-items:center;border-radius:2px}.brand-dot{color:var(--orange)}
+.nav{display:flex;gap:30px;margin-left:55px}.nav a{font:500 12px 'DM Mono',monospace;color:#77766f;text-decoration:none}.nav a:hover,.nav .nav-active{color:var(--ink);text-decoration:underline;text-decoration-color:var(--orange);text-underline-offset:6px}
 .top-actions{display:flex;align-items:center;gap:12px}.icon-btn,.menu-btn{border:0;background:transparent;color:var(--ink);padding:9px}.history-btn{border:1px solid var(--ink);background:transparent;border-radius:0;padding:10px 14px;display:flex;gap:8px;align-items:center;font:500 11px 'IBM Plex Mono',monospace;color:var(--ink)}.history-btn:hover{background:var(--lime)}.menu-btn{display:none}
 .hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr .8fr;gap:8%;align-items:center;padding:80px 5.5% 76px;margin:26px 0 0;background:var(--lime);border:1px solid var(--ink);border-radius:0}
 .hero-copy,.upload-card{position:relative;z-index:1}.eyebrow{font:600 10px 'IBM Plex Mono',monospace;letter-spacing:1.2px;color:#56564d}.eyebrow-dot{display:inline-block;width:8px;height:8px;background:var(--orange);margin-right:8px}
@@ -65,3 +65,12 @@ footer{min-height:77px;border-top:1px solid var(--ink);display:flex;align-items:
   .category-card{padding:10px 8px}
   .tools-section{padding-top:30px}
 }
+
+
+/* Filoop brand identity */
+.brand{gap:10px;font-family:'Manrope',sans-serif;font-size:27px;font-weight:800;letter-spacing:-2px}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--lime);display:grid;place-items:center}
+.brand-mark svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.brand-name{color:var(--ink);font-family:'Manrope',sans-serif;font-weight:800;letter-spacing:-1.9px}
+.brand-dot{display:none}
+@media(max-width:600px){.brand{font-size:25px}.brand-mark{width:32px;height:32px}}
