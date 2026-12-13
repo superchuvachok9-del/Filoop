@@ -69,7 +69,7 @@ footer{min-height:77px;border-top:1px solid var(--ink);display:flex;align-items:
 
 /* Filoop brand identity */
 .brand{gap:10px;font-family:'Manrope',sans-serif;font-size:27px;font-weight:800;letter-spacing:-2px}
-.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--lime);display:grid;place-items:center}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--orange);display:grid;place-items:center}
 .brand-mark svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .brand-name{color:var(--ink);font-family:'Manrope',sans-serif;font-weight:800;letter-spacing:-1.9px}
 .brand-dot{display:none}
