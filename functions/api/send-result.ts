@@ -104,11 +104,45 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
   const validation = await validateTelegramInitData(initData, token);
   if (!validation.chatId) {
     console.error("Filoop Telegram initData validation failed:", validation.reason);
+
+    if (validation.reason === "hash_mismatch") {
+      // Identify the configured token owner without ever exposing the token itself.
+      try {
+        const identityResponse = await fetch(`https://api.telegram.org/bot${token}/getMe`);
+        const identity = await identityResponse.json().catch(() => null) as
+          | { ok?: boolean; result?: { username?: string; id?: number }; description?: string }
+          | null;
+
+        if (!identityResponse.ok || !identity?.ok || !identity.result?.username) {
+          console.error("Filoop BOT_TOKEN getMe check failed:", identity?.description || identityResponse.status);
+          return json({
+            error: "Cloudflare BOT_TOKEN недействителен или отозван. Создайте новый токен для @Filoop_bot в BotFather и обновите Secret BOT_TOKEN в настройках Cloudflare Pages."
+          }, 401);
+        }
+
+        const configuredUsername = identity.result.username;
+        if (configuredUsername.toLowerCase() !== "filoop_bot") {
+          console.error("Filoop BOT_TOKEN belongs to a different bot:", configuredUsername);
+          return json({
+            error: `Cloudflare BOT_TOKEN принадлежит @${configuredUsername}, а должен принадлежать @Filoop_bot. Замените Secret BOT_TOKEN в Cloudflare Pages.`
+          }, 401);
+        }
+
+        console.error("Filoop BOT_TOKEN identity verified:", configuredUsername, identity.result.id);
+        return json({
+          error: "Токен Cloudflare действителен и принадлежит @Filoop_bot, но подпись initData не совпала. Значит, Mini App получил данные запуска, подписанные не этим ботом, либо открыт не тот опубликованный адрес Mini App. Проверьте URL Mini App в BotFather для @Filoop_bot."
+        }, 401);
+      } catch (error) {
+        console.error("Filoop BOT_TOKEN identity check unavailable:", error);
+        return json({
+          error: "Подпись initData не совпала, а проверить владельца токена через Telegram не удалось. Повторите попытку чуть позже."
+        }, 502);
+      }
+    }
+
     const message = validation.reason === "auth_data_expired"
       ? "Данные Telegram устарели. Полностью закройте Mini App и откройте его заново через бота."
-      : validation.reason === "hash_mismatch"
-        ? "Подпись Telegram не совпала. Проверьте, что в Cloudflare задан токен именно бота @Filoop_bot."
-        : "В данных запуска Telegram не хватает обязательных полей. Откройте Mini App заново через @Filoop_bot.";
+      : "В данных запуска Telegram не хватает обязательных полей. Откройте Mini App заново через @Filoop_bot.";
     return json({ error: message }, 401);
   }
   const chatId = validation.chatId;
