@@ -81,6 +81,7 @@ export default function App() {
   const [quality, setQuality] = useState(0.82);
   const [resizeWidth, setResizeWidth] = useState(1600);
   const [processing, setProcessing] = useState(false);
+  const [outputFormat, setOutputFormat] = useState<'jpg' | 'png' | 'webp'>('jpg');
   const pendingToolRef = useRef<ToolItem | null | false>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -98,6 +99,7 @@ export default function App() {
     setProcessedUrl('');
     setProcessedName('');
     setActiveTool(effectiveTool);
+    setOutputFormat(effectiveTool.title.includes('PNG') ? 'png' : effectiveTool.title.includes('JPG') ? 'jpg' : 'webp');
     if (effectiveTool.category !== 'image') {
       setNotice('Этот формат обработки пока не реализован. Сейчас доступны операции с изображениями.');
       return;
@@ -131,11 +133,7 @@ export default function App() {
 
       const isResize = tool.title.toLowerCase().includes('размер');
       const isCompress = tool.title.toLowerCase().includes('сжать');
-      const isPng = tool.title.includes('PNG');
-      const isJpg = tool.title.includes('JPG');
-      const outputType = isPng ? 'image/png' : isJpg ? 'image/jpeg' :
-        isCompress ? 'image/webp' :
-        isResize && ['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ? file.type : 'image/webp';
+      const outputType = outputFormat === 'png' ? 'image/png' : outputFormat === 'jpg' ? 'image/jpeg' : 'image/webp';
       const ratio = isResize && image.width > resizeWidth ? resizeWidth / image.width : 1;
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(image.width * ratio));
@@ -200,6 +198,7 @@ export default function App() {
           <input ref={inputRef} type="file" accept={activeTool?.category === 'image' ? 'image/*' : undefined} hidden onChange={e => { chooseFile(e.target.files?.[0]); e.currentTarget.value = ''; }}/>
           <div className="upload-foot">INPUT LIMIT <span>//</span> 45 MB</div>
           {selectedFile && <div className="file-selected"><File size={16}/><span>{selectedFile.name}</span><button onClick={() => {setSelectedFile(null);setNotice('');setProcessedUrl('');}} aria-label="Убрать файл"><X size={15}/></button></div>}
+          {selectedFile && selectedFile.type.startsWith('image/') && activeTool?.category === 'image' && <div className="format-select-row"><label htmlFor="output-format">Формат на выходе</label><select id="output-format" value={outputFormat} onChange={e => {setOutputFormat(e.target.value as 'jpg' | 'png' | 'webp');setProcessedUrl('');setNotice('Формат изменён. Нажмите «Обработать и отправить».');}}><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WEBP</option></select></div>}
           {activeTool && <div className="active-operation"><b>{activeTool.title}</b><span>{activeTool.detail}</span></div>}
           {activeTool?.category === 'image' && selectedFile && <div className="image-options">
             {activeTool.title.toLowerCase().includes('сжать') && <label>Качество <strong>{Math.round(quality * 100)}%</strong><input type="range" min="0.2" max="1" step="0.05" value={quality} onChange={e => setQuality(Number(e.target.value))}/></label>}
@@ -223,7 +222,7 @@ export default function App() {
 
       <section className="section tools-section" id="tools">
         <div className="tools-title"><div><h2>{active === 'all' ? 'Инструменты' : categories.find(c => c.id === active)?.title}</h2></div><button className="text-btn" onClick={() => setActive('all')}>Все</button></div>
-        <div className="tool-grid">{visibleTools.map((tool, i) => {return <button className="tool-card" key={tool.title} onClick={() => {pendingToolRef.current = null;setActiveTool(tool);setProcessedUrl('');setProcessedName('');setNotice(selectedFile ? (selectedFile.type.startsWith('image/') && tool.category === 'image' ? 'Инструмент выбран. Нажмите «Обработать и отправить».' : 'Для этого инструмента выбранный файл не подходит или операция пока недоступна.') : 'Инструмент выбран. Теперь нажмите «Выбрать файл» вверху.');window.scrollTo({top:0,behavior:'smooth'});}}><span className="tool-icon"><FiloopIcon kind={tool.icon}/></span><span className="tool-content"><b>{tool.title}</b><small>{tool.detail}</small></span><ArrowRight size={17} className="tool-arrow"/></button>;})}</div>
+        <div className="tool-grid">{visibleTools.map((tool, i) => {return <button className="tool-card" key={tool.title} onClick={() => {pendingToolRef.current = null;setActiveTool(tool);setOutputFormat(tool.title.includes('PNG') ? 'png' : tool.title.includes('JPG') ? 'jpg' : 'webp');setProcessedUrl('');setProcessedName('');setNotice(selectedFile ? (selectedFile.type.startsWith('image/') && tool.category === 'image' ? 'Инструмент выбран. Нажмите «Обработать и отправить».' : 'Для этого инструмента выбранный файл не подходит или операция пока недоступна.') : 'Инструмент выбран. Теперь нажмите «Выбрать файл» вверху.');window.scrollTo({top:0,behavior:'smooth'});}}><span className="tool-icon"><FiloopIcon kind={tool.icon}/></span><span className="tool-content"><b>{tool.title}</b><small>{tool.detail}</small></span><ArrowRight size={17} className="tool-arrow"/></button>;})}</div>
         {visibleTools.length === 0 && <div className="empty-state">Ничего не найдено. Попробуйте другое название.</div>}
       </section>
 
