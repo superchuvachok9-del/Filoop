@@ -28,18 +28,29 @@ function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-async function validateTelegramInitData(initData: string, botToken: string): Promise<number | null> {
+async function validateTelegramInitData(
+  initData: string,
+  botToken: string,
+): Promise<{ chatId: number | null; reason: string }> {
   const params = new URLSearchParams(initData);
   const receivedHash = params.get("hash");
   const authDate = Number(params.get("auth_date"));
   const userRaw = params.get("user");
-  if (!receivedHash || !/^[a-f0-9]{64}$/i.test(receivedHash) || !userRaw || !Number.isFinite(authDate)) return null;
+
+  if (!receivedHash || !/^[a-f0-9]{64}$/i.test(receivedHash)) {
+    return { chatId: null, reason: "missing_or_invalid_hash" };
+  }
+  if (!userRaw || !Number.isFinite(authDate)) {
+    return { chatId: null, reason: "missing_user_or_auth_date" };
+  }
 
   const now = Math.floor(Date.now() / 1000);
-  if (authDate > now + 300 || now - authDate > 86400) return null;
+  if (authDate > now + 300) return { chatId: null, reason: "auth_date_in_future" };
+  if (now - authDate > 86400) return { chatId: null, reason: "auth_data_expired" };
 
+  // Bot-token validation includes every field except "hash".
+  // "signature" is excluded only for Telegram's separate Ed25519 third-party validation.
   params.delete("hash");
-  params.delete("signature");
   const dataCheckString = Array.from(params.entries())
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([key, value]) => `${key}=${value}`)
@@ -47,13 +58,18 @@ async function validateTelegramInitData(initData: string, botToken: string): Pro
 
   const secretKey = await hmac(bytes(botToken), bytes("WebAppData"));
   const calculatedHash = toHex(await hmac(secretKey, bytes(dataCheckString)));
-  if (!safeEqual(calculatedHash, receivedHash.toLowerCase())) return null;
+  if (!safeEqual(calculatedHash, receivedHash.toLowerCase())) {
+    return { chatId: null, reason: "hash_mismatch" };
+  }
 
   try {
     const user = JSON.parse(userRaw) as { id?: unknown };
-    return typeof user.id === "number" && Number.isSafeInteger(user.id) ? user.id : null;
+    if (typeof user.id !== "number" || !Number.isSafeInteger(user.id)) {
+      return { chatId: null, reason: "invalid_user_id" };
+    }
+    return { chatId: user.id, reason: "ok" };
   } catch {
-    return null;
+    return { chatId: null, reason: "invalid_user_json" };
   }
 }
 
@@ -85,8 +101,17 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     return json({ error: "Размер файла превышает лимит отправки 45 МБ." }, 413);
   }
 
-  const chatId = await validateTelegramInitData(initData, token);
-  if (!chatId) return json({ error: "Не удалось подтвердить Telegram. Закройте приложение и откройте его заново через бота." }, 401);
+  const validation = await validateTelegramInitData(initData, token);
+  if (!validation.chatId) {
+    console.error("Filoop Telegram initData validation failed:", validation.reason);
+    const message = validation.reason === "auth_data_expired"
+      ? "Данные Telegram устарели. Полностью закройте Mini App и откройте его заново через бота."
+      : validation.reason === "hash_mismatch"
+        ? "Подпись Telegram не совпала. Проверьте, что в Cloudflare задан токен именно бота @Filoop_bot."
+        : "В данных запуска Telegram не хватает обязательных полей. Откройте Mini App заново через @Filoop_bot.";
+    return json({ error: message }, 401);
+  }
+  const chatId = validation.chatId;
 
   const telegramForm = new FormData();
   telegramForm.set("chat_id", String(chatId));
