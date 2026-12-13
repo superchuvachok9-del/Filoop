@@ -39,6 +39,7 @@ async function validateTelegramInitData(initData: string, botToken: string): Pro
   if (authDate > now + 300 || now - authDate > 86400) return null;
 
   params.delete("hash");
+  params.delete("signature");
   const dataCheckString = Array.from(params.entries())
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([key, value]) => `${key}=${value}`)
