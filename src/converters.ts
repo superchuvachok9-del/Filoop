@@ -1,4 +1,6 @@
 import { gunzipSync, gzipSync, zipSync } from 'fflate';
+import * as XLSX from 'xlsx';
+import mammoth from 'mammoth/mammoth.browser';
 import { PDFDocument } from 'pdf-lib';
 
 export type ConversionOutput = {
@@ -86,6 +88,46 @@ export async function convertTextOrArchive(file: File, operation: string, files:
     }
     const archive = zipSync(pageFiles, { level: 0 });
     return { blob: new Blob([archive.slice().buffer as ArrayBuffer], { type: 'application/zip' }), fileName: `${base}-pages.zip` };
+  }
+
+  if (operation === 'XLSX в CSV' || operation === 'XLSX в JSON') {
+    if (!['xlsx', 'xls', 'xlsm'].includes(extension)) throw new Error('Выберите таблицу XLSX, XLS или XLSM.');
+    const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+    if (!firstSheet) throw new Error('В таблице нет листов.');
+    if (operation === 'XLSX в CSV') {
+      const csv = XLSX.utils.sheet_to_csv(firstSheet);
+      return { blob: new Blob([csv], { type: 'text/csv;charset=utf-8' }), fileName: `${base}.csv` };
+    }
+    const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: null });
+    return { blob: new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json;charset=utf-8' }), fileName: `${base}.json` };
+  }
+
+  if (operation === 'CSV в XLSX') {
+    if (extension !== 'csv') throw new Error('Для этой операции выберите файл CSV.');
+    const workbook = XLSX.read(text, { type: 'string' });
+    const bytes = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    return { blob: new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), fileName: `${base}.xlsx` };
+  }
+
+  if (operation === 'DOCX в HTML' || operation === 'DOCX в TXT') {
+    if (extension !== 'docx') throw new Error('Выберите документ DOCX. Старый формат DOC не поддерживается.');
+    const arrayBuffer = await file.arrayBuffer();
+    if (operation === 'DOCX в HTML') {
+      const result = await mammoth.convertToHtml({ arrayBuffer });
+      const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>${escapeHtml(base)}</title></head><body>${result.value}</body></html>`;
+      return { blob: new Blob([html], { type: 'text/html;charset=utf-8' }), fileName: `${base}.html` };
+    }
+    const result = await mammoth.extractRawText({ arrayBuffer });
+    return { blob: new Blob([result.value], { type: 'text/plain;charset=utf-8' }), fileName: `${base}.txt` };
+  }
+
+  if (operation === 'PDF повернуть') {
+    if (extension !== 'pdf') throw new Error('Для этой операции выберите файл PDF.');
+    const pdf = await PDFDocument.load(await file.arrayBuffer());
+    pdf.getPages().forEach(page => page.setRotation({ angle: (page.getRotation().angle + 90) % 360 }));
+    const bytes = await pdf.save();
+    return { blob: new Blob([bytes], { type: 'application/pdf' }), fileName: `${base}-rotated.pdf` };
   }
 
   if (operation === 'GZIP сжать') {
