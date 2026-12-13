@@ -41,11 +41,11 @@ async function validateTelegramInitData(initData: string, botToken: string): Pro
   params.delete("hash");
   params.delete("signature");
   const dataCheckString = Array.from(params.entries())
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([key, value]) => `${key}=${value}`)
     .join("\n");
 
-  const secretKey = await hmac(bytes(botToken), bytes("WebAppData"));
+  const secretKey = await hmac(bytes("WebAppData"), bytes(botToken));
   const calculatedHash = toHex(await hmac(secretKey, bytes(dataCheckString)));
   if (!safeEqual(calculatedHash, receivedHash.toLowerCase())) return null;
 
