@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowRight, AudioLines, Archive, FileImage, FileText, FileVideo, File,
-  Search, Upload, ChevronRight, X, ScanText, Presentation, BookOpen, Layers3
+  ArrowRight, File, Search, Upload, ChevronRight, X
 } from 'lucide-react';
 
 declare global {
@@ -20,32 +19,49 @@ declare global {
 }
 
 type Category = 'all' | 'image' | 'document' | 'audio' | 'video' | 'archive' | 'other';
-type ToolItem = { title: string; detail: string; category: Category; icon: typeof File; popular?: boolean };
+type IconKind = 'image' | 'document' | 'audio' | 'video' | 'archive' | 'layers' | 'scan' | 'book' | 'presentation';
+type ToolItem = { title: string; detail: string; category: Category; icon: IconKind; popular?: boolean };
+
+function FiloopIcon({ kind }: { kind: IconKind }) {
+  const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'square' as const, strokeLinejoin: 'miter' as const };
+  const shapes: Record<IconKind, React.ReactNode> = {
+    image: <><path d="M5 7h14l4 4v10H5z"/><path d="M19 7v4h4"/><circle cx="10" cy="12" r="1.5"/><path d="m7 18 4-4 3 3 2-2 3 3"/></>,
+    document: <><path d="M6 4h10l4 4v16H6z"/><path d="M16 4v5h4M9 13h8M9 17h8M9 21h5"/></>,
+    audio: <><path d="M5 10v4M9 6v12M13 3v18M17 7v14M21 10v4"/></>,
+    video: <><path d="M4 6h16v14H4z"/><path d="m10 10 5 3-5 3zM20 11l4-3v10l-4-3"/></>,
+    archive: <><path d="M5 6h18v16H5zM4 4h20v3H4z"/><path d="M12 9v3h4v-3M12 16h4"/></>,
+    layers: <><path d="m13 4 9 5-9 5-9-5zM4 13l9 5 9-5M4 17l9 5 9-5"/></>,
+    scan: <><path d="M5 9V5h4M19 5h4v4M23 17v4h-4M9 21H5v-4"/><path d="M9 10h10M9 14h7M9 18h5"/></>,
+    book: <><path d="M4 6q5-2 9 1v15q-4-3-9-1zM22 6q-5-2-9 1v15q4-3 9-1z"/></>,
+    presentation: <><path d="M4 5h18v13H4zM13 18v4M9 22h8"/><path d="m8 14 3-4 3 3 3-5"/></>
+  };
+  return <svg viewBox="0 0 28 28" width="23" height="23" aria-hidden="true" {...common}>{shapes[kind]}</svg>;
+}
 
 const categories = [
-  { id: 'image', title: 'Изображения', subtitle: 'JPG, PNG, WEBP, SVG', icon: FileImage },
-  { id: 'document', title: 'Документы', subtitle: 'PDF, DOCX, TXT, XLSX', icon: FileText },
-  { id: 'audio', title: 'Аудио', subtitle: 'MP3, WAV, FLAC, M4A', icon: AudioLines },
-  { id: 'video', title: 'Видео', subtitle: 'MP4, MOV, WEBM, MKV', icon: FileVideo },
-  { id: 'archive', title: 'Архивы', subtitle: 'ZIP, 7Z, TAR', icon: Archive },
-  { id: 'other', title: 'Другие форматы', subtitle: 'Книги, презентации и другое', icon: Layers3 },
+  { id: 'image', title: 'Изображения', subtitle: 'JPG, PNG, WEBP, SVG', icon: 'image' },
+  { id: 'document', title: 'Документы', subtitle: 'PDF, DOCX, TXT, XLSX', icon: 'document' },
+  { id: 'audio', title: 'Аудио', subtitle: 'MP3, WAV, FLAC, M4A', icon: 'audio' },
+  { id: 'video', title: 'Видео', subtitle: 'MP4, MOV, WEBM, MKV', icon: 'video' },
+  { id: 'archive', title: 'Архивы', subtitle: 'ZIP, 7Z, TAR', icon: 'archive' },
+  { id: 'other', title: 'Другие форматы', subtitle: 'Книги, презентации и другое', icon: 'layers' },
 ] as const;
 
 const tools: ToolItem[] = [
-  { title: 'Изображение в JPG', detail: 'PNG, WEBP, HEIC → JPG', category: 'image', icon: FileImage, popular: true },
-  { title: 'Изображение в PNG', detail: 'JPG, WEBP, SVG → PNG', category: 'image', icon: FileImage, popular: true },
-  { title: 'Сжать изображение', detail: 'Уменьшить размер без лишнего качества', category: 'image', icon: FileImage, popular: true },
-  { title: 'Изменить размер', detail: 'Уменьшить разрешение изображения', category: 'image', icon: FileImage },
-  { title: 'PDF в Word', detail: 'PDF → DOCX', category: 'document', icon: FileText, popular: true },
-  { title: 'Word в PDF', detail: 'DOCX → PDF', category: 'document', icon: FileText, popular: true },
-  { title: 'Объединить PDF', detail: 'Собрать несколько файлов в один', category: 'document', icon: FileText },
-  { title: 'Разделить PDF', detail: 'Извлечь нужные страницы', category: 'document', icon: FileText },
-  { title: 'MP3 в WAV', detail: 'Преобразование аудиоформатов', category: 'audio', icon: AudioLines },
-  { title: 'Видео в MP4', detail: 'Преобразование видеоформатов', category: 'video', icon: FileVideo },
-  { title: 'Распаковать ZIP', detail: 'Извлечь файлы из архива', category: 'archive', icon: Archive },
-  { title: 'OCR — распознать текст', detail: 'Извлечь текст из скана или изображения', category: 'document', icon: ScanText },
-  { title: 'EPUB в PDF', detail: 'Преобразование электронных книг', category: 'other', icon: BookOpen },
-  { title: 'PPTX в PDF', detail: 'Преобразование презентаций', category: 'other', icon: Presentation },
+  { title: 'Изображение в JPG', detail: 'PNG, WEBP, HEIC → JPG', category: 'image', icon: 'image', popular: true },
+  { title: 'Изображение в PNG', detail: 'JPG, WEBP, SVG → PNG', category: 'image', icon: 'image', popular: true },
+  { title: 'Сжать изображение', detail: 'Уменьшить размер без лишнего качества', category: 'image', icon: 'image', popular: true },
+  { title: 'Изменить размер', detail: 'Уменьшить разрешение изображения', category: 'image', icon: 'image' },
+  { title: 'PDF в Word', detail: 'PDF → DOCX', category: 'document', icon: 'document', popular: true },
+  { title: 'Word в PDF', detail: 'DOCX → PDF', category: 'document', icon: 'document', popular: true },
+  { title: 'Объединить PDF', detail: 'Собрать несколько файлов в один', category: 'document', icon: 'document' },
+  { title: 'Разделить PDF', detail: 'Извлечь нужные страницы', category: 'document', icon: 'document' },
+  { title: 'MP3 в WAV', detail: 'Преобразование аудиоформатов', category: 'audio', icon: 'audio' },
+  { title: 'Видео в MP4', detail: 'Преобразование видеоформатов', category: 'video', icon: 'video' },
+  { title: 'Распаковать ZIP', detail: 'Извлечь файлы из архива', category: 'archive', icon: 'archive' },
+  { title: 'OCR — распознать текст', detail: 'Извлечь текст из скана или изображения', category: 'document', icon: 'scan' },
+  { title: 'EPUB в PDF', detail: 'Преобразование электронных книг', category: 'other', icon: 'book' },
+  { title: 'PPTX в PDF', detail: 'Преобразование презентаций', category: 'other', icon: 'presentation' },
 ];
 
 export default function App() {
@@ -201,13 +217,13 @@ export default function App() {
           <label className="search-box"><Search size={18}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Найти инструмент..."/>{query && <button onClick={() => setQuery('')}><X size={15}/></button>}</label>
         </div>
         <div className="category-grid">
-          {categories.map(cat => { const Icon = cat.icon; return <button key={cat.id} className={active === cat.id ? 'category-card category-active' : 'category-card'} onClick={() => setActive(active === cat.id ? 'all' : cat.id as Category)}><span className="category-icon"><Icon size={22}/></span><span className="category-text"><b>{cat.title}</b><small>{cat.subtitle}</small></span><ChevronRight size={17} className="category-arrow"/></button>; })}
+          {categories.map(cat => { return <button key={cat.id} className={active === cat.id ? 'category-card category-active' : 'category-card'} onClick={() => setActive(active === cat.id ? 'all' : cat.id as Category)}><span className="category-icon"><FiloopIcon kind={cat.icon}/></span><span className="category-text"><b>{cat.title}</b><small>{cat.subtitle}</small></span><ChevronRight size={17} className="category-arrow"/></button>; })}
         </div>
       </section>
 
       <section className="section tools-section" id="tools">
         <div className="tools-title"><div><h2>{active === 'all' ? 'Инструменты' : categories.find(c => c.id === active)?.title}</h2></div><button className="text-btn" onClick={() => setActive('all')}>Все</button></div>
-        <div className="tool-grid">{visibleTools.map((tool, i) => {const Icon = tool.icon; return <button className="tool-card" key={tool.title} onClick={() => {pendingToolRef.current = null;setActiveTool(tool);setProcessedUrl('');setProcessedName('');setNotice(selectedFile ? (selectedFile.type.startsWith('image/') && tool.category === 'image' ? 'Инструмент выбран. Нажмите «Обработать и отправить».' : 'Для этого инструмента выбранный файл не подходит или операция пока недоступна.') : 'Инструмент выбран. Теперь нажмите «Выбрать файл» вверху.');window.scrollTo({top:0,behavior:'smooth'});}}><span className="tool-icon"><Icon size={20}/></span><span className="tool-content"><b>{tool.title}</b><small>{tool.detail}</small></span><ArrowRight size={17} className="tool-arrow"/></button>;})}</div>
+        <div className="tool-grid">{visibleTools.map((tool, i) => {return <button className="tool-card" key={tool.title} onClick={() => {pendingToolRef.current = null;setActiveTool(tool);setProcessedUrl('');setProcessedName('');setNotice(selectedFile ? (selectedFile.type.startsWith('image/') && tool.category === 'image' ? 'Инструмент выбран. Нажмите «Обработать и отправить».' : 'Для этого инструмента выбранный файл не подходит или операция пока недоступна.') : 'Инструмент выбран. Теперь нажмите «Выбрать файл» вверху.');window.scrollTo({top:0,behavior:'smooth'});}}><span className="tool-icon"><FiloopIcon kind={tool.icon}/></span><span className="tool-content"><b>{tool.title}</b><small>{tool.detail}</small></span><ArrowRight size={17} className="tool-arrow"/></button>;})}</div>
         {visibleTools.length === 0 && <div className="empty-state">Ничего не найдено. Попробуйте другое название.</div>}
       </section>
 
