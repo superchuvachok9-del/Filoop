@@ -56,7 +56,7 @@ async function validateTelegramInitData(
     .map(([key, value]) => `${key}=${value}`)
     .join("\n");
 
-  const secretKey = await hmac(bytes(botToken), bytes("WebAppData"));
+  const secretKey = await hmac(bytes("WebAppData"), bytes(botToken));
   const calculatedHash = toHex(await hmac(secretKey, bytes(dataCheckString)));
   if (!safeEqual(calculatedHash, receivedHash.toLowerCase())) {
     return { chatId: null, reason: "hash_mismatch" };
