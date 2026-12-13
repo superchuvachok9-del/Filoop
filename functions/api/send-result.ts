@@ -45,7 +45,7 @@ async function validateTelegramInitData(initData: string, botToken: string): Pro
     .map(([key, value]) => `${key}=${value}`)
     .join("\n");
 
-  const secretKey = await hmac(bytes("WebAppData"), bytes(botToken));
+  const secretKey = await hmac(bytes(botToken), bytes("WebAppData"));
   const calculatedHash = toHex(await hmac(secretKey, bytes(dataCheckString)));
   if (!safeEqual(calculatedHash, receivedHash.toLowerCase())) return null;
 
